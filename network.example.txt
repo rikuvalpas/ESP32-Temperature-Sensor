@@ -1,0 +1,18 @@
+# Copy to /network.txt on the microSD card and edit before boot.
+ssid=YOUR_2_4_GHZ_WIFI
+password=YOUR_WIFI_PASSWORD
+device_name=Room-SHT45
+
+# DHCP takes the IP address, subnet, gateway and DNS from your router.
+ip=dhcp
+# To use a static IP, replace ip=dhcp and uncomment all required fields.
+# ip=192.168.1.50
+# subnet=255.255.255.0
+# gateway=192.168.1.1
+# dns1=192.168.1.1
+# dns2=1.1.1.1
+
+# POSIX time zone for Athens, including daylight saving time.
+# Use UTC0 for UTC.
+timezone=EET-2EEST,M3.5.0/3,M10.5.0/4
+ntp_server=pool.ntp.org

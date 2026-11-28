@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 365" role="img" aria-labelledby="title">
+  <title id="title">Temperature, humidity, clock and settings screen illustrations</title>
+  <defs>
+    <g id="panel" font-family="sans-serif" text-anchor="middle">
+      <rect width="168" height="304" rx="16" fill="#101b2b"/>
+      <text x="84" y="28" font-size="13" fill="#67e8ad">192.168.1.50</text>
+      <text x="84" y="54" font-size="13" fill="#afbfd2">Room-SHT45</text>
+      <rect x="17" y="247" width="134" height="42" rx="8" fill="#236cbb"/>
+      <text x="84" y="273" font-size="14" fill="white">Next screen</text>
+    </g>
+  </defs>
+  <rect width="800" height="365" rx="18" fill="#edf3f8"/>
+  <g text-anchor="middle" font-family="sans-serif">
+    <g transform="translate(20 18)">
+      <use href="#panel"/>
+      <text x="84" y="94" fill="white" font-size="15">Temperature</text>
+      <text x="84" y="151" fill="#91c8ff" font-size="29">22.6</text>
+      <text x="84" y="190" fill="#afbfd2" font-size="14">Degrees Celsius</text>
+    </g>
+    <g transform="translate(217 18)">
+      <use href="#panel"/>
+      <text x="84" y="94" fill="white" font-size="15">Humidity</text>
+      <text x="84" y="151" fill="#91c8ff" font-size="29">47.1</text>
+      <text x="84" y="190" fill="#afbfd2" font-size="14">Relative humidity (%)</text>
+    </g>
+    <g transform="translate(414 18)">
+      <use href="#panel"/>
+      <text x="84" y="94" fill="white" font-size="15">Date &amp; time</text>
+      <text x="84" y="151" fill="#91c8ff" font-size="27">18:24:07</text>
+      <text x="84" y="190" fill="#afbfd2" font-size="14">2026-11-28</text>
+    </g>
+    <g transform="translate(611 18)">
+      <use href="#panel"/>
+      <text x="84" y="94" fill="white" font-size="15">Settings</text>
+      <text x="84" y="124" fill="#afbfd2" font-size="13">Dim after 15 seconds</text>
+      <rect x="62" y="135" width="44" height="22" rx="11" fill="#236cbb"/>
+      <circle cx="94" cy="146" r="8" fill="white"/>
+      <text x="84" y="193" fill="#afbfd2" font-size="13">Brightness 75%</text>
+      <path d="M26 218H142" stroke="#34465c" stroke-width="8" stroke-linecap="round"/>
+      <path d="M26 218H109" stroke="#236cbb" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="109" cy="218" r="9" fill="#69abfa"/>
+    </g>
+    <text x="400" y="348" font-size="15" fill="#344b65">Screen illustrations with example readings</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 346" role="img" aria-labelledby="title">
+  <title id="title">Waveshare ESP32-C6 Touch LCD to Adafruit SHT45 wiring</title>
+  <rect width="820" height="346" rx="18" fill="#edf3f8"/>
+  <g font-family="sans-serif">
+    <text x="410" y="42" text-anchor="middle" font-size="25" font-weight="bold" fill="#10223b">SHT45 wiring</text>
+    <rect x="27" y="69" width="278" height="231" rx="14" fill="#122237"/>
+    <rect x="515" y="69" width="278" height="231" rx="14" fill="#122237"/>
+    <g fill="#fff" font-weight="bold" font-size="17" text-anchor="middle">
+      <text x="166" y="104">Waveshare ESP32-C6</text>
+      <text x="654" y="104">Adafruit SHT45</text>
+    </g>
+    <g stroke-width="5">
+      <path d="M305 141H515" stroke="#d45454"/>
+      <path d="M305 183H515" stroke="#364859"/>
+      <path d="M305 225H515" stroke="#168c74"/>
+      <path d="M305 267H515" stroke="#426bd8"/>
+    </g>
+    <g fill="#fff" font-size="17">
+      <g text-anchor="end">
+        <text x="287" y="147">3V3</text><text x="287" y="189">GND</text>
+        <text x="287" y="231">ESP_SDA / GPIO18</text><text x="287" y="273">ESP_SCL / GPIO19</text>
+      </g>
+      <text x="533" y="147">VIN</text><text x="533" y="189">GND</text>
+      <text x="533" y="231">SDA</text><text x="533" y="273">SCL</text>
+    </g>
+    <text x="410" y="328" text-anchor="middle" font-size="15" fill="#344b65">Logical connections by signal name. Both boards share the same ground.</text>
+  </g>
+</svg>
