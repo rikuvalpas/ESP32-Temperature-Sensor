@@ -12,7 +12,9 @@ constexpr uint8_t TouchAddress = 0x63;
 
 Arduino_HWSPI bus(15, LcdCs, 1, 2, 3, &SPI);
 Arduino_ST7789 lcd(&bus, 22, 0, false, ScreenWidth, ScreenHeight, 34, 0, 34, 0);
-alignas(4) uint16_t pixels[ScreenWidth * 24];
+alignas(4) uint16_t pixels[ScreenHeight * 24];
+lv_display_t *display = nullptr;
+bool landscapeMode = false;
 // Panel register sequence from the Waveshare 01_gfx_helloworld board example.
 
 void lcd_reg_init(void) {
@@ -151,8 +153,9 @@ bool readTouch(lv_point_t &point) {
   const int x = ((frame[2] & 0x0f) << 8) | frame[3];
   const int y = ((frame[4] & 0x0f) << 8) | frame[5];
   if (x >= ScreenWidth || y >= ScreenHeight) return false;
-  point.x = ScreenWidth - 1 - x;
-  point.y = y;
+  // Waveshare's rotation-1 touch mapping is (raw Y, raw X).
+  point.x = landscapeMode ? y : ScreenWidth - 1 - x;
+  point.y = landscapeMode ? x : y;
   return true;
 }
 
@@ -164,7 +167,7 @@ bool beginDisplay(lv_indev_read_cb_t touchCallback) {
   ledcAttach(Backlight, 5000, 8);
   lv_init();
   lv_tick_set_cb(ticks);
-  lv_display_t *display = lv_display_create(ScreenWidth, ScreenHeight);
+  display = lv_display_create(ScreenWidth, ScreenHeight);
   lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB565);
   lv_display_set_buffers(display, pixels, nullptr, sizeof(pixels), LV_DISPLAY_RENDER_MODE_PARTIAL);
   lv_display_set_flush_cb(display, flushDisplay);
@@ -177,4 +180,12 @@ bool beginDisplay(lv_indev_read_cb_t touchCallback) {
 
 void setBacklight(unsigned percent) {
   ledcWrite(Backlight, (255 * percent + 50) / 100);
+}
+
+void setDisplayLandscape(bool landscape) {
+  if (!display || landscapeMode == landscape) return;
+  landscapeMode = landscape;
+  lcd.setRotation(landscape ? 1 : 0);
+  lcd.fillScreen(0);
+  lv_display_set_resolution(display, lcd.width(), lcd.height());
 }

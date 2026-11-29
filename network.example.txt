@@ -16,3 +16,8 @@ ip=dhcp
 # Use UTC0 for UTC.
 timezone=EET-2EEST,M3.5.0/3,M10.5.0/4
 ntp_server=pool.ntp.org
+
+# Authentication defaults to personal (including open networks).
+# wifi_auth=personal
+# For Enterprise Wi-Fi, use peap, ttls or tls and prepare the required
+# PEM files. See docs/network-configuration.md for complete examples.

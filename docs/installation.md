@@ -21,8 +21,8 @@ The breakout's 3V pad is its regulator output. When using a STEMMA QT cable, ver
 
 1. Copy [network.example.txt](../network.example.txt) to the root of the card as `network.txt`.
 2. Edit it in a plain-text editor. Set the 2.4 GHz network's SSID and password. For an open network, use an empty `password=`. Keep the real file on the card since it contains your Wi-Fi password.
-3. Choose DHCP or static IPv4. The [network configuration reference](network-configuration.md) lists every field, its format and default, and provides complete examples for both modes.
-4. Insert the card before powering on the board. Restart after editing the file.
+3. Choose DHCP or static IPv4 and personal or Enterprise Wi-Fi. The [network configuration reference](network-configuration.md) covers field formats and certificates for PEAP, TTLS, and EAP-TLS.
+4. Insert the card before powering on. Once the profile is imported, power off, remove the card, and restart. In **System settings → Network monitor**, check that the source is **Onboard**. To replace it, insert a card with a valid new profile and restart.
 
 ## 3. Compile and upload in Arduino IDE
 
@@ -34,6 +34,6 @@ The breakout's 3V pad is its regulator output. When using a STEMMA QT cable, ver
 ## 4. Check the installation
 
 1. Check that temperature and humidity populate with the sensor attached.
-2. Tap through all four pages. Disable dimming, adjust the brightness, and then re-enable dimming. Wait 15 seconds and check that one tap restores brightness. Wait at least one second after adjusting settings before resetting to check persistence.
+2. Tap through the three readings and open **System settings → Screen settings**. Check brightness, dimming and orientation. Wait 15 seconds with dimming enabled, then tap once to restore brightness. Check the BLE switch under **BLE settings**, and wait at least one second before resetting to verify persistence.
 3. Wait for a green IP address. Open `http://<device-ip>/reading` from the same LAN. The serial monitor at 115200 baud also reports the IP or configuration errors.
 4. Switch to Date & time and wait for NTP. Scan nearby BLE advertisements and confirm the device name and BTHome temperature and humidity. See the [user guide](user-guide.md) for the response and advertisement formats.

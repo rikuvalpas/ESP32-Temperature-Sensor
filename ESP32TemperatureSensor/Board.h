@@ -12,3 +12,4 @@ void beginTouch();
 bool beginDisplay(lv_indev_read_cb_t touchCallback);
 bool readTouch(lv_point_t &point);
 void setBacklight(unsigned percent);
+void setDisplayLandscape(bool landscape);

@@ -1,0 +1,164 @@
+#include "Ui.h"
+
+#include <cstdio>
+#include <cstring>
+#include <cstdint>
+
+namespace {
+constexpr uint32_t Background = 0x101b2b;
+constexpr uint32_t Muted = 0xafbfd2;
+constexpr uint32_t Accent = 0x91c8ff;
+constexpr uint32_t Foreground = 0xffffff;
+constexpr uint32_t Connected = 0x67e8ad;
+constexpr uint32_t Offline = 0xfcc779;
+constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings",
+                                  "Screen settings", "BLE settings", "Network monitor"};
+
+lv_obj_t *indicator;
+lv_obj_t *value;
+lv_obj_t *detail;
+lv_obj_t *brightnessLabel;
+lv_obj_t *networkLabel;
+UiAction dispatch;
+
+void setLabel(lv_obj_t *label, const char *text) {
+  if (label && std::strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
+}
+
+lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width,
+                uint32_t color, bool centered = false) {
+  lv_obj_t *obj = lv_label_create(parent);
+  lv_obj_set_width(obj, width);
+  lv_obj_set_pos(obj, x, y);
+  lv_obj_set_style_text_color(obj, lv_color_hex(color), 0);
+  if (centered) lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, 0);
+  lv_label_set_text(obj, text);
+  return obj;
+}
+
+void navigate(lv_event_t *event) {
+  dispatch(Action::Navigate, static_cast<int>(reinterpret_cast<intptr_t>(lv_event_get_user_data(event))));
+}
+
+void change(lv_event_t *event) {
+  const auto action = static_cast<Action>(reinterpret_cast<intptr_t>(lv_event_get_user_data(event)));
+  lv_obj_t *obj = lv_event_get_target_obj(event);
+  const int val = action == Action::Brightness ? lv_slider_get_value(obj) :
+                  lv_obj_has_state(obj, LV_STATE_CHECKED);
+  dispatch(action, val);
+}
+
+void button(lv_obj_t *parent, const char *text, Page destination, int x, int y, int w, int h = 36) {
+  lv_obj_t *obj = lv_button_create(parent);
+  lv_obj_set_size(obj, w, h);
+  lv_obj_set_pos(obj, x, y);
+  lv_obj_add_event_cb(obj, navigate, LV_EVENT_CLICKED,
+                      reinterpret_cast<void *>(static_cast<intptr_t>(destination)));
+  lv_obj_t *caption = lv_label_create(obj);
+  lv_label_set_text(caption, text);
+  lv_obj_center(caption);
+}
+
+void toggle(lv_obj_t *parent, int x, int y, bool on, Action action) {
+  lv_obj_t *obj = lv_switch_create(parent);
+  lv_obj_set_size(obj, 44, 24);
+  lv_obj_set_pos(obj, x, y);
+  lv_obj_set_style_bg_color(obj, lv_color_hex(0x42546a), LV_PART_MAIN);
+  lv_obj_set_style_bg_color(obj, lv_color_hex(0x178be5), LV_PART_INDICATOR | LV_STATE_CHECKED);
+  if (on) lv_obj_add_state(obj, LV_STATE_CHECKED);
+  lv_obj_add_event_cb(obj, change, LV_EVENT_VALUE_CHANGED,
+                      reinterpret_cast<void *>(static_cast<intptr_t>(action)));
+}
+
+void monitor(lv_obj_t *root, int width, int height) {
+  lv_obj_t *panel = lv_obj_create(root);
+  lv_obj_set_pos(panel, 10, 51);
+  lv_obj_set_size(panel, width - 20, height - 103);
+  lv_obj_set_style_bg_color(panel, lv_color_hex(0x1b2c42), 0);
+  lv_obj_set_style_border_width(panel, 0, 0);
+  lv_obj_set_style_pad_all(panel, 7, 0);
+  lv_obj_set_scroll_dir(panel, LV_DIR_VER);
+  networkLabel = label(panel, "", 0, 0, width - 36, Foreground);
+}
+}
+
+void buildUi(Page page, const UiState &state, UiAction action) {
+  dispatch = action;
+  lv_obj_t *root = lv_screen_active();
+  lv_obj_remove_event_cb(root, navigate);
+  lv_obj_remove_flag(root, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_clean(root);
+  lv_obj_set_style_bg_color(root, lv_color_hex(Background), 0);
+  lv_obj_set_style_pad_all(root, 0, 0);
+
+  const int width = lv_display_get_horizontal_resolution(nullptr);
+  const int height = lv_display_get_vertical_resolution(nullptr);
+  const bool wide = width > height;
+  const bool measurement = page <= Page::Clock;
+  const int footer = height - 43;
+  indicator = label(root, "", 8, 7, width - 16, Offline, true);
+  value = detail = brightnessLabel = networkLabel = nullptr;
+  label(root, Titles[static_cast<int>(page)], 8, 30, width - 16, Foreground, true);
+
+  if (measurement) {
+    const Page next = static_cast<Page>(static_cast<int>(page) + 1);
+    lv_obj_add_flag(root, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(root, navigate, LV_EVENT_CLICKED,
+                        reinterpret_cast<void *>(static_cast<intptr_t>(next)));
+    if (!wide) label(root, state.device, 8, 67, width - 16, Muted, true);
+    value = label(root, "", 8, wide ? 53 : 118, width - 16, Accent, true);
+#if LV_FONT_MONTSERRAT_28
+    lv_obj_set_style_text_font(value, &lv_font_montserrat_28, 0);
+#endif
+    detail = label(root, "", 8, wide ? 88 : 165, width - 16, Muted, true);
+    button(root, "Next screen", next, (width - 142) / 2, footer, 142);
+  } else if (page == Page::System) {
+    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network};
+    for (int i = 0; i < 3; ++i) {
+      const int w = wide ? 144 : width - 24;
+      const int x = wide && i < 2 ? 10 + i * 156 : (width - w) / 2;
+      const int y = wide ? (i == 2 ? 89 : 53) : 69 + i * 58;
+      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 31 : 42);
+    }
+    button(root, "Readings", Page::Temperature, (width - 142) / 2, footer, 142);
+  } else {
+    button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
+    if (page == Page::Screen) {
+      label(root, "Auto dim", 12, wide ? 56 : 75, 100, Foreground);
+      toggle(root, wide ? 99 : 113, wide ? 52 : 71, state.dim, Action::Dim);
+      label(root, "Landscape", wide ? 166 : 12, wide ? 56 : 131, 104, Foreground);
+      toggle(root, wide ? 265 : 113, wide ? 52 : 127, state.landscape, Action::Landscape);
+      brightnessLabel = label(root, "", 12, wide ? 80 : 185, width - 24, Muted, true);
+      lv_obj_t *slider = lv_slider_create(root);
+      lv_obj_set_size(slider, width - 52, 12);
+      lv_obj_set_pos(slider, 26, wide ? 105 : 220);
+      lv_slider_set_range(slider, 10, 100);
+      lv_slider_set_value(slider, state.brightness, LV_ANIM_OFF);
+      lv_obj_add_event_cb(slider, change, LV_EVENT_VALUE_CHANGED,
+                          reinterpret_cast<void *>(static_cast<intptr_t>(Action::Brightness)));
+    } else if (page == Page::Ble) {
+      label(root, wide ? "Broadcast readings" : "Broadcast", 12, wide ? 63 : 87, 175, Foreground);
+      toggle(root, wide ? 252 : 113, wide ? 59 : 83, state.ble, Action::Ble);
+      label(root, "BTHome v2", 12, wide ? 94 : 140, width - 24, Muted, true);
+    } else {
+      monitor(root, width, height);
+    }
+  }
+  refreshUi(state);
+}
+
+void refreshUi(const UiState &state) {
+  const uint32_t color = state.online ? Connected : Offline;
+  if (std::strcmp(lv_label_get_text(indicator), state.indicator) != 0 ||
+      lv_color_to_u32(lv_obj_get_style_text_color(indicator, LV_PART_MAIN)) != lv_color_to_u32(lv_color_hex(color))) {
+    setLabel(indicator, state.indicator);
+    lv_obj_set_style_text_color(indicator, lv_color_hex(color), 0);
+  }
+  setLabel(value, state.value);
+  setLabel(detail, state.detail);
+  setLabel(networkLabel, state.network);
+  char text[25];
+  std::snprintf(text, sizeof(text), "Brightness %d%%", state.brightness);
+  setLabel(brightnessLabel, text);
+}

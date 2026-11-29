@@ -15,3 +15,4 @@ void loadNetworkSettings();
 void beginServices();
 void serviceConnections();
 void sampleSensor();
+void setBleEnabled(bool enabled);

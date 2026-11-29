@@ -1,10 +1,8 @@
 #include "Services.h"
-#include "Board.h"
+#include "NetworkConfig.h"
 
 #include <Adafruit_SHT4x.h>
 #include <BLEDevice.h>
-#include <SD.h>
-#include <SPI.h>
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_mac.h>
@@ -15,72 +13,14 @@ String deviceName;
 const char *networkStatus = "Wi-Fi not configured";
 
 namespace {
-String ssid, password;
-String timeZoneRule = "UTC0";
-String ntpServer = "pool.ntp.org";
-IPAddress ip, subnet, gateway, dns1, dns2;
 bool networkReady = false;
 bool sensorReady = false;
 bool advertising = false;
+bool advertisingEnabled = true;
 String deviceId;
 Adafruit_SHT4x sensor;
 BLEAdvertising *beacon = nullptr;
 WebServer server(80);
-
-bool parseIPv4(IPAddress &address, const String &value) {
-  return address.fromString(value) && address.type() == IPv4;
-}
-
-bool parseNetwork(File &file) {
-  String address, mask, router, primaryDns, secondaryDns;
-  while (file.available()) {
-    String line = file.readStringUntil('\n');
-    line.trim();
-    if (!line.length() || line.startsWith("#")) continue;
-    int separator = line.indexOf('=');
-    if (separator < 1) return false;
-    String key = line.substring(0, separator);
-    String value = line.substring(separator + 1);
-    key.trim();
-    value.trim();
-    if (key == "ssid") ssid = value;
-    else if (key == "password") password = value;
-    else if (key == "device_name") {
-      if (value.length() > 15) return false;
-      for (char c : value) {
-        if (c < 32 || c > 126) return false;
-      }
-      if (value.length()) deviceName = value;
-    } else if (key == "ip") address = value;
-    else if (key == "subnet") mask = value;
-    else if (key == "gateway") router = value;
-    else if (key == "dns1") primaryDns = value;
-    else if (key == "dns2") secondaryDns = value;
-    else if (key == "timezone" && value.length()) timeZoneRule = value;
-    else if (key == "ntp_server" && value.length()) ntpServer = value;
-    else return false;
-  }
-
-  if (ssid.isEmpty() || ssid.length() > 32 || password.length() > 64) return false;
-  if (address == "dhcp" || address.isEmpty()) {
-    return mask.isEmpty() && router.isEmpty() && primaryDns.isEmpty() && secondaryDns.isEmpty();
-  }
-  if (!parseIPv4(ip, address) || !parseIPv4(subnet, mask) ||
-      !parseIPv4(gateway, router) || !parseIPv4(dns1, primaryDns) ||
-      (!secondaryDns.isEmpty() && !parseIPv4(dns2, secondaryDns))) return false;
-
-  uint32_t maskBits = 0;
-  for (int octet = 0; octet < 4; ++octet) maskBits = (maskBits << 8) | subnet[octet];
-  const uint32_t hostBits = ~maskBits;
-  const uint32_t host = (uint32_t(ip[0]) << 24 | uint32_t(ip[1]) << 16 |
-                         uint32_t(ip[2]) << 8 | ip[3]) & hostBits;
-  if (maskBits == 0 || (hostBits & (hostBits + 1)) != 0 || host == 0 || host == hostBits ||
-      gateway == IPAddress() || dns1 == IPAddress()) return false;
-  for (int octet = 0; octet < 4; ++octet) {
-    if ((ip[octet] & subnet[octet]) != (gateway[octet] & subnet[octet])) return false;
-  }
-  return true;
-}
 
 void sendReading() {
   server.sendHeader("Cache-Control", "no-store");
@@ -105,10 +45,13 @@ void sendReading() {
 void updateAdvertisement() {
   if (!beacon) return;
   if (advertising) {
-    beacon->stop();
+    if (!beacon->stop()) {
+      Serial.println("BLE advertisement stop failed");
+      return;
+    }
     advertising = false;
   }
-  if (!reading.valid) return;
+  if (!advertisingEnabled || !reading.valid) return;
   const uint16_t temp = static_cast<uint16_t>(lroundf(reading.temperature * 100));
   const uint16_t rh = lroundf(reading.humidity * 100);
   const uint8_t payload[] = {0x40, 0x02, uint8_t(temp), uint8_t(temp >> 8),
@@ -132,20 +75,15 @@ void loadNetworkSettings() {
   deviceId = id;
   deviceName = "SHT45-" + deviceId.substring(6);
 
-  if (SD.begin(SdCs, SPI, 4000000)) {
-    File file = SD.open("/network.txt");
-    if (!file || file.isDirectory()) networkStatus = "Missing network.txt";
-    else if (file.size() > 4096 || !parseNetwork(file)) networkStatus = "Invalid network.txt";
-    else networkReady = true;
-    file.close();
-    SD.end();
-  } else {
-    networkStatus = "microSD unavailable";
-  }
-  if (!networkReady) {
-    deviceName = "SHT45-" + deviceId.substring(6);
-    Serial.println(networkStatus);
-  }
+  networkReady = loadNetworkConfig();
+  if (network.name.length()) deviceName = network.name;
+  if (configNotice[0]) Serial.println(configNotice);
+  if (!networkReady) networkStatus = "Wi-Fi not configured";
+}
+
+void setBleEnabled(bool enabled) {
+  advertisingEnabled = enabled;
+  updateAdvertisement();
 }
 
 void beginServices() {
@@ -159,16 +97,13 @@ void beginServices() {
   }
 
   if (!networkReady) return;
-  WiFi.persistent(false);
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  if (ip != IPAddress() && !WiFi.config(ip, gateway, subnet, dns1, dns2)) {
-    networkStatus = "Static IP failed";
+  if (!startNetwork()) {
+    networkStatus = "Wi-Fi setup failed";
+    Serial.println(networkStatus);
     networkReady = false;
     return;
   }
   networkStatus = "Wi-Fi connecting";
-  WiFi.begin(ssid.c_str(), password.c_str());
   server.on("/", HTTP_GET, sendReading);
   server.on("/reading", HTTP_GET, sendReading);
   server.begin();
@@ -183,7 +118,7 @@ void serviceConnections() {
     if (!wasConnected) {
       Serial.print("HTTP address: ");
       Serial.println(WiFi.localIP());
-      configTzTime(timeZoneRule.c_str(), ntpServer.c_str());
+      configTzTime(network.timezone.c_str(), network.ntp.c_str());
     }
     server.handleClient();
   } else if (millis() - lastRetry >= 30000) {

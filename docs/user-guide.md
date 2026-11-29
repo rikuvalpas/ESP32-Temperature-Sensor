@@ -1,18 +1,31 @@
 # User guide
 
-![Four example screens showing the IP indicator, readings, clock and settings](images/screens.svg)
+![LVGL simulator screenshots in portrait mode](images/screens-v1.1.png)
 
 ## Readings and controls
 
 - **Temperature** shows degrees Celsius. **Humidity** shows relative humidity in percent. The SHT45 is sampled every five seconds.
 - **Date & time** uses the configured time zone. After power-up, the clock shows **Waiting for NTP** until it synchronizes. Once synchronized, it keeps running through a Wi-Fi outage while the board has power.
-- Tap a reading or clock screen, or tap **Next screen**, to advance. On **Settings**, use **Next screen** to return to Temperature.
-- On **Settings**, use the switch to turn automatic dimming on or off. The slider sets normal brightness from 10% to 100%. With dimming enabled, the backlight drops to one-fifth of normal brightness after 15 seconds without touch. The first tap restores brightness. The next tap operates the screen. Settings are saved automatically shortly after adjustment.
-- The green IP address on each page indicates a Wi-Fi connection. An amber message indicates that the board is connecting or reports a microSD or configuration problem. The local sensor screens and BLE can operate without Wi-Fi.
+- Tap a reading or clock screen, or select **Next screen**. The sequence is Temperature, Humidity, Date & time, then System settings. **Readings** returns to Temperature.
+- A green IP address indicates an active Wi-Fi connection. Amber text shows connection or setup status. Local readings and enabled BLE broadcasts can operate without Wi-Fi.
+
+## System settings
+
+![Navigation from System settings to Screen settings, BLE settings, and Network monitor](images/settings-navigation.svg)
+
+| Page | Controls and information |
+| --- | --- |
+| Screen settings | **Auto dim** reduces brightness to one-fifth after 15 seconds. The first tap wakes the display. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
+| BLE settings | **Broadcast** starts or stops BTHome v2 advertisements. Temperature and humidity remain available on the screen and over HTTP. |
+| Network monitor | Shows the link state, configuration source and import warnings, SSID, authentication, and DHCP or static mode. When connected, it shows address, subnet mask, gateway, DNS and signal strength. For a disconnected static profile, it shows configured addresses. Scroll to see all fields, especially in landscape. |
+
+The display and BLE preferences save automatically shortly after adjustment. The default is portrait, 75% brightness, auto dim enabled and BLE broadcast enabled. **Back** returns from each settings page to the system menu.
+
+![LVGL simulator screenshots in landscape mode](images/landscape-v1.1.png)
 
 ## Change Wi-Fi or clock settings
 
-Edit `network.txt` at the root of the microSD card, reinsert the card, and restart the board. The [network configuration reference](network-configuration.md) covers credentials, DHCP, static IPv4, the device name, time zone and NTP server.
+Edit `network.txt` at the root of the microSD card, reinsert the card, and restart. A valid profile on the card overrides the onboard copy. Once saved, the device can start without the card. For DHCP, static IPv4, or Enterprise Wi-Fi fields and certificate files, see the [network configuration reference](network-configuration.md).
 
 ## Poll over HTTP
 
@@ -55,4 +68,4 @@ Scan with a BTHome v2-compatible receiver or inspect the packet with a BLE scann
 | Wi-Fi connecting | Check the 2.4 GHz network and password. For a static IP, check the subnet and ensure the address is unused. |
 | Waiting for NTP | Check the gateway, DNS and whether the configured NTP server is reachable on UDP port 123. |
 | HTTP timeout | Check the displayed IP, LAN client isolation and reachability from the poller. |
-| No BLE readings | Move the receiver closer and check for a valid reading on the display. Look for service data UUID `0xFCD2` in the scan. |
+| No BLE readings | Check that Broadcast is enabled, then move the receiver closer and check for a valid reading on the display. Look for service data UUID `0xFCD2` in the scan. |
