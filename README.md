@@ -6,5 +6,7 @@ Arduino IDE firmware for the **Waveshare ESP32-C6-Touch-LCD-1.47** and the **Ada
 
 - [Installation guide](docs/installation.md) for wiring, Arduino IDE setup, and microSD configuration.
 - [User guide](docs/user-guide.md) for touch controls, HTTP polling, and BLE reception.
+- [Network configuration reference](docs/network-configuration.md) with field formats and DHCP and static IPv4 examples.
+- [Complete PDF manual](docs/ESP32-Temperature-Sensor-Manual.pdf) for setup, operation, integrations and troubleshooting.
 - [Arduino sketch](ESP32TemperatureSensor/ESP32TemperatureSensor.ino)
 - [Example microSD configuration](network.example.txt)

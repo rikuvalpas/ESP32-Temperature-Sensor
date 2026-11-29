@@ -21,19 +21,8 @@ The breakout's 3V pad is its regulator output. When using a STEMMA QT cable, ver
 
 1. Copy [network.example.txt](../network.example.txt) to the root of the card as `network.txt`.
 2. Edit it in a plain-text editor. Set the 2.4 GHz network's SSID and password. For an open network, use an empty `password=`. Keep the real file on the card since it contains your Wi-Fi password.
-3. Choose DHCP or static IPv4 using the settings below. The file is read at startup. Insert the card before powering the board and restart after edits.
-
-| Key | Value |
-| --- | --- |
-| `ssid`, `password` | Wi-Fi name and password |
-| `device_name` | Up to 15 printable ASCII characters. Used in BLE, HTTP, and the display. If omitted, firmware uses a name derived from the device MAC. |
-| `ip` | `dhcp` or the static IPv4 address |
-| `subnet`, `gateway`, `dns1` | Required for static IPv4. Enter a dotted-decimal subnet mask and IPv4 addresses. Leave these entries commented out with DHCP. |
-| `dns2` | Optional secondary DNS for static IPv4 |
-| `timezone` | POSIX TZ string. The sample uses Athens time with daylight saving. Firmware defaults to UTC when the key is omitted. |
-| `ntp_server` | Reachable NTP hostname or address. Defaults to `pool.ntp.org`. |
-
-Use one `key=value` per line and `#` for full-line comments. Values can contain `=`. Surrounding whitespace is trimmed. For a static IP, choose an unused address in the gateway's subnet. With DHCP, a router reservation can keep the sensor at a consistent address.
+3. Choose DHCP or static IPv4. The [network configuration reference](network-configuration.md) lists every field, its format and default, and provides complete examples for both modes.
+4. Insert the card before powering on the board. Restart after editing the file.
 
 ## 3. Compile and upload in Arduino IDE
 

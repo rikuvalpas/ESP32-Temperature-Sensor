@@ -10,6 +10,10 @@
 - On **Settings**, use the switch to turn automatic dimming on or off. The slider sets normal brightness from 10% to 100%. With dimming enabled, the backlight drops to one-fifth of normal brightness after 15 seconds without touch. The first tap restores brightness. The next tap operates the screen. Settings are saved automatically shortly after adjustment.
 - The green IP address on each page indicates a Wi-Fi connection. An amber message indicates that the board is connecting or reports a microSD or configuration problem. The local sensor screens and BLE can operate without Wi-Fi.
 
+## Change Wi-Fi or clock settings
+
+Edit `network.txt` at the root of the microSD card, reinsert the card, and restart the board. The [network configuration reference](network-configuration.md) covers credentials, DHCP, static IPv4, the device name, time zone and NTP server.
+
 ## Poll over HTTP
 
 From a computer on the same LAN, replace the address below with the one displayed on the board.
