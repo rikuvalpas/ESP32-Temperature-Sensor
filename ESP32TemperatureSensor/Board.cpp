@@ -178,8 +178,9 @@ bool beginDisplay(lv_indev_read_cb_t touchCallback) {
   return true;
 }
 
-void setBacklight(unsigned percent) {
-  ledcWrite(Backlight, (255 * percent + 50) / 100);
+void setBacklight(unsigned percent, bool dimmed) {
+  const unsigned duty = (255 * percent + 50) / 100;
+  ledcWrite(Backlight, dimmed ? (duty + 10) / 20 : duty);
 }
 
 void setDisplayLandscape(bool landscape) {

@@ -1,0 +1,6 @@
+# Copy this file to the microSD root as network.txt.
+ssid=YourHomeWiFi
+password=ReplaceWithYourWiFiPassword
+device_name=Room-SHT45
+wifi_auth=personal
+ip=dhcp

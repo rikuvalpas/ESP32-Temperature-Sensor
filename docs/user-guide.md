@@ -15,7 +15,7 @@
 
 | Page | Controls and information |
 | --- | --- |
-| Screen settings | **Auto dim** reduces brightness to one-fifth after 15 seconds. The first tap wakes the display. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
+| Screen settings | **Auto dim** reduces brightness after 15 seconds of inactivity. The dimmed level is 5% of the current normal backlight setting, rounded to the nearest PWM step. The first tap wakes the display. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
 | BLE settings | **Broadcast** starts or stops BTHome v2 advertisements. Temperature and humidity remain available on the screen and over HTTP. |
 | Network monitor | Shows the link state, configuration source and import warnings, SSID, authentication, and DHCP or static mode. When connected, it shows address, subnet mask, gateway, DNS and signal strength. For a disconnected static profile, it shows configured addresses. Scroll to see all fields, especially in landscape. |
 

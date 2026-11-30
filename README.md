@@ -2,7 +2,7 @@
 
 Arduino IDE firmware for the **Waveshare ESP32-C6-Touch-LCD-1.47** and the **Adafruit SHT45** breakout. The LVGL touchscreen shows temperature, relative humidity, local date and time, and display settings. Readings are available through plain-text HTTP on the local network and through BTHome v2 BLE advertisements.
 
-**Firmware version 1.1.0** supports DHCP and static IPv4, personal and Enterprise Wi-Fi, and onboard storage of the provisioning profile. System settings include portrait or landscape layout, brightness, dimming, BLE broadcasting, and a live network monitor.
+**Firmware version 1.1.1** supports DHCP and static IPv4, personal and Enterprise Wi-Fi, and onboard storage of the provisioning profile. System settings include portrait or landscape layout, brightness, dimming, BLE broadcasting, and a live network monitor.
 
 ![LVGL simulator screenshots of the readings and system settings](docs/images/screens-v1.1.png)
 
@@ -11,4 +11,4 @@ Arduino IDE firmware for the **Waveshare ESP32-C6-Touch-LCD-1.47** and the **Ada
 - [Network configuration reference](docs/network-configuration.md) with field formats, DHCP and static IPv4 examples, and Enterprise Wi-Fi setup.
 - [Complete PDF manual](docs/ESP32-Temperature-Sensor-Manual.pdf) for setup, operation, integrations and troubleshooting.
 - [Arduino sketch](ESP32TemperatureSensor/ESP32TemperatureSensor.ino)
-- [Example microSD configuration](network.example.txt)
+- [Wi-Fi configuration examples](docs/network-configuration.md#ready-to-copy-profiles) for personal, open, and Enterprise networks.

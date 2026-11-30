@@ -1,0 +1,11 @@
+# Confirm the inner authentication method and certificate details with your administrator.
+ssid=Lab-Sensors
+wifi_auth=ttls
+eap_identity=anonymous@example.org
+eap_username=sensor-reader@example.org
+password=ReplaceWithYourEnterprisePassword
+eap_phase2=pap
+eap_ca_file=radius-ca.pem
+eap_server_name=radius.example.org
+device_name=Room-SHT45
+ip=dhcp

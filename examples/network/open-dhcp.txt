@@ -1,0 +1,6 @@
+# Use with an open network that does not require a browser sign-in.
+ssid=YourOpenWiFi
+password=
+device_name=Room-SHT45
+wifi_auth=personal
+ip=dhcp

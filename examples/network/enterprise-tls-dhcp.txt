@@ -1,0 +1,10 @@
+# Copy your administrator's CA, client certificate and unencrypted PEM key to the card root.
+ssid=Lab-Sensors
+wifi_auth=tls
+eap_identity=room-sensor@example.org
+eap_ca_file=radius-ca.pem
+eap_server_name=radius.example.org
+eap_cert_file=sensor-cert.pem
+eap_key_file=sensor-key.pem
+device_name=Room-SHT45
+ip=dhcp

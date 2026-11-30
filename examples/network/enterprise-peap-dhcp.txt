@@ -1,0 +1,10 @@
+# Copy your administrator's CA PEM file to the microSD root.
+ssid=Lab-Sensors
+wifi_auth=peap
+eap_identity=anonymous@example.org
+eap_username=sensor-reader@example.org
+password=ReplaceWithYourEnterprisePassword
+eap_ca_file=radius-ca.pem
+eap_server_name=radius.example.org
+device_name=Room-SHT45
+ip=dhcp

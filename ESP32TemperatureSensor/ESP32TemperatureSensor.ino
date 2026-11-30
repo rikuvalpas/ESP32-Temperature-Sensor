@@ -5,13 +5,15 @@
 
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp32-hal-cpu.h>
 #include <time.h>
 
 namespace {
 constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
+constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.1.0";
+constexpr const char *Version = "1.1.1";
 
 Preferences preferences;
 bool preferencesReady = false;
@@ -151,8 +153,13 @@ void updateUi(bool full) {
 }
 
 void setup() {
+  // Set the clock before initializing peripherals or either radio.
+  const bool clockReady = getCpuFrequencyMhz() == CpuFrequencyMhz ||
+                          setCpuFrequencyMhz(CpuFrequencyMhz);
   Serial.begin(115200);
   Serial.printf("ESP32 Temperature Sensor %s\n", Version);
+  if (!clockReady) Serial.println("Could not select 80 MHz CPU clock");
+  Serial.printf("CPU clock: %lu MHz\n", static_cast<unsigned long>(getCpuFrequencyMhz()));
   beginBoardBus();
   loadNetworkSettings();
   beginTouch();
@@ -190,7 +197,7 @@ void loop() {
   const uint32_t now = millis();
   if (displayReady && autoDim && !dimmed && now - lastTouch >= DimAfterMs) {
     dimmed = true;
-    setBacklight(max(1, brightness / 5));
+    setBacklight(brightness, true);
   }
   if (savePending && now - changedAt >= 1000 && now - lastTouch >= 250) {
     preferences.putUChar("brightness", brightness);

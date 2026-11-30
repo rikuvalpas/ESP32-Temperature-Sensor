@@ -1,0 +1,10 @@
+# Replace the IPv4 addresses with values for your own LAN.
+ssid=YourHomeWiFi
+password=ReplaceWithYourWiFiPassword
+device_name=Room-SHT45
+wifi_auth=personal
+ip=192.168.1.50
+subnet=255.255.255.0
+gateway=192.168.1.1
+dns1=192.168.1.1
+dns2=1.1.1.1

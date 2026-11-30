@@ -51,6 +51,19 @@ Use the values and PEM files supplied by the network administrator. The device v
 
 Filenames can contain up to 64 letters, digits, dots, hyphens and underscores. Use bare filenames, without a slash or directory path. Omit Enterprise fields in personal mode.
 
+## Ready-to-copy profiles
+
+Choose one file, rename it to `network.txt`, and copy it to the microSD root. Replace the placeholder values before booting. For Enterprise Wi-Fi, copy the referenced PEM files to the card root as well.
+
+| Scenario | Example file |
+| --- | --- |
+| Password-protected home Wi-Fi with DHCP | [Personal DHCP](../examples/network/personal-dhcp.txt) |
+| Password-protected Wi-Fi with a fixed IPv4 address | [Personal static IPv4](../examples/network/personal-static.txt) |
+| Open Wi-Fi without a browser sign-in | [Open DHCP](../examples/network/open-dhcp.txt) |
+| Enterprise PEAP | [PEAP DHCP](../examples/network/enterprise-peap-dhcp.txt) |
+| Enterprise TTLS with PAP | [TTLS DHCP](../examples/network/enterprise-ttls-dhcp.txt) |
+| Certificate-based Enterprise EAP-TLS | [EAP-TLS DHCP](../examples/network/enterprise-tls-dhcp.txt) |
+
 ## DHCP example
 
 ```ini
