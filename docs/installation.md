@@ -1,6 +1,6 @@
 # Installation guide
 
-You need the **Waveshare ESP32-C6-Touch-LCD-1.47**, an **Adafruit SHT45 temperature and humidity breakout**, four jumper wires or a STEMMA QT-to-wire cable, a FAT32 microSD card, and a USB-C data cable. Check the Waveshare header labels against the board's pinout illustration. [Waveshare board documentation](https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47) · [Adafruit breakout pinout](https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/pinouts)
+You need the **Waveshare ESP32-C6-Touch-LCD-1.47**, an **Adafruit SHT45 temperature and humidity breakout**, four jumper wires or a STEMMA QT-to-wire cable, a FAT16 or FAT32 microSD card, and a USB-C data cable. Check the Waveshare header labels against the board's pinout illustration. [Waveshare board documentation](https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47) · [Adafruit breakout pinout](https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/pinouts)
 
 ## 1. Wire the sensor
 
@@ -17,26 +17,27 @@ Disconnect USB power before wiring. Use the indicated signals on the Waveshare e
 
 The breakout's 3V pad is its regulator output. When using a STEMMA QT cable, verify its pin assignments against the breakout labels. Keep the sensor in moving room air a short distance from the LCD and ESP32 to reduce self-heating bias.
 
-## 2. Prepare the microSD card
-
-1. Choose a [Wi-Fi example](network-configuration.md#ready-to-copy-profiles) and copy it to the root of the card as `network.txt`.
-2. Edit it in a plain-text editor. Set the 2.4 GHz network's SSID and password. For an open network, use an empty `password=`. Keep the real file on the card since it contains your Wi-Fi password.
-3. Choose DHCP or static IPv4 and personal or Enterprise Wi-Fi. The [network configuration reference](network-configuration.md) covers field formats and certificates for PEAP, TTLS, and EAP-TLS.
-4. Insert the card before powering on. Once the profile is imported, power off, remove the card, and restart. In **System settings → Network monitor**, check that the source is **Onboard**. To replace it, insert a card with a valid new profile and restart.
-
-## 3. Compile and upload in Arduino IDE
+## 2. Compile and upload in Arduino IDE
 
 1. Add the [Espressif stable board index](https://espressif.github.io/arduino-esp32/package_esp32_index.json) under **Arduino IDE → Settings → Additional Boards Manager URLs**. Install **esp32 by Espressif Systems** version **3.3.13** in Boards Manager.
 2. Install **lvgl 9.4.0**, **GFX Library for Arduino 1.6.5**, and **Adafruit SHT4x Library 1.0.5** in Library Manager. Accept Adafruit's dependency installation prompt. Copy [lv_conf.h](../lv_conf.h) to the Arduino sketchbook's `libraries` folder, alongside the `lvgl` folder. If you already have a custom `lv_conf.h`, keep the button, label, switch and slider widgets and RGB565 drawing enabled.
 3. Open [ESP32TemperatureSensor.ino](../ESP32TemperatureSensor/ESP32TemperatureSensor.ino) from the complete sketch folder. Select **ESP32C6 Dev Module**. Set **CPU Frequency** to **80MHz (WiFi)**, **Flash Size** to **8MB**, **Partition Scheme** to **Huge APP (3MB No OTA/1MB SPIFFS)**, and **USB CDC On Boot** to **Enabled**.
 4. Plug in the board, select its USB serial port, click **Verify**, and then **Upload**. If the port is missing or upload fails to connect, hold BOOT, tap RESET, release BOOT, and select the newly enumerated port. Tap RESET after uploading if the sketch does not start. [Waveshare Arduino setup](https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47)
 
+## 3. Provision Wi-Fi on first boot
+
+1. Choose a [Wi-Fi example](network-configuration.md#ready-to-copy-profiles) and copy it to the root of the card as `network.txt`.
+2. Edit it in a plain-text editor. Set the 2.4 GHz network's SSID and password. For an open network, use an empty `password=`. Keep the real file on the card since it contains your Wi-Fi password.
+3. Choose DHCP or static IPv4 and personal or Enterprise Wi-Fi. The [network configuration reference](network-configuration.md) covers field formats and certificates for PEAP, TTLS, and EAP-TLS.
+4. With the board powered off, insert the card, then power on. In **System settings → Network monitor**, check the profile source. After a successful import, you can leave the card inserted for logging or power down, remove it and restart. A cardless restart should show **Onboard**. To replace the saved profile, insert a card with a valid new profile and restart.
+
 ## 4. Check the installation
 
-1. Check that temperature and humidity populate with the sensor attached.
-2. Tap through the three readings and open **System settings → Screen settings**. Check brightness, dimming and orientation. Wait 15 seconds with dimming enabled, then tap once to restore brightness. Check the BLE switch under **BLE settings**, and wait at least one second before resetting to verify persistence.
-3. Wait for a green IP address. Open `http://<device-ip>/reading` from the same LAN. The serial monitor at 115200 baud also reports the IP or configuration errors.
-4. Switch to Date & time and wait for NTP. Scan nearby BLE advertisements and confirm the device name and BTHome temperature and humidity. See the [user guide](user-guide.md) for the response and advertisement formats.
+1. Check that temperature and humidity populate. If they do not, verify the SHT45 wiring.
+2. Wait for the green IP address and check that **Date & time** synchronizes. From the same LAN, open `http://<device-ip>/reading`. The USB serial monitor at 115200 baud reports the IP and configuration errors.
+3. Open **System settings → Screen settings** and verify brightness, orientation and dimming. With Auto dim on, wait 15 seconds and tap once to restore brightness.
+4. In **BLE settings**, verify the broadcast switch. If enabled, look for the device in a BTHome-compatible scanner. Wait at least one second after any settings change before restarting to check persistence.
+5. With a card inserted, check `system.log` for a boot entry. If you enable **Data logging**, wait for **Last write OK** and confirm that `readings.csv` contains a timestamped row. Power down before removing the card. [Logging guide](data-logging.md)
 
 ## Power and heat
 

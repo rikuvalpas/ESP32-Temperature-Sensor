@@ -6,10 +6,11 @@ Arduino IDE firmware for the **Waveshare ESP32-C6-Touch-LCD-1.47** and the **Ada
 
 ![LVGL simulator screenshots of the readings and system settings](docs/images/screens-v1.1.png)
 
-- [Installation guide](docs/installation.md) for wiring, Arduino IDE setup, and microSD configuration.
-- [User guide](docs/user-guide.md) for touch controls, HTTP polling, and BLE reception.
-- [Network configuration reference](docs/network-configuration.md) with field formats, DHCP and static IPv4 examples, and Enterprise Wi-Fi setup.
-- [microSD data logging](docs/data-logging.md) for settings, CSV format, estimated card capacity, and system event logging.
-- [Version 1.1.1 PDF manual](docs/ESP32-Temperature-Sensor-Manual.pdf) for setup, operation, integrations and troubleshooting.
-- [Arduino sketch](ESP32TemperatureSensor/ESP32TemperatureSensor.ino)
-- [Wi-Fi configuration examples](docs/network-configuration.md#ready-to-copy-profiles) for personal, open, and Enterprise networks.
+## Documentation for v1.2.0
+
+1. [Install the sensor](docs/installation.md) for wiring, Arduino IDE setup, provisioning and first boot.
+2. [Configure Wi-Fi](docs/network-configuration.md) for ready-to-copy profiles, field formats and recovery.
+3. [Use the sensor](docs/user-guide.md) for touchscreen controls, display settings, HTTP and BLE.
+4. [Record readings and system events](docs/data-logging.md) for CSV format, card capacity and system diagnostics.
+
+[Complete PDF manual](docs/ESP32-Temperature-Sensor-Manual.pdf) · [Arduino sketch](ESP32TemperatureSensor/ESP32TemperatureSensor.ino)

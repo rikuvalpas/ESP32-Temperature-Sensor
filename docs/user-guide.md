@@ -24,6 +24,10 @@ The display, BLE and logging preferences save automatically shortly after adjust
 
 ![LVGL simulator screenshots from version 1.1 in landscape mode](images/landscape-v1.1.png)
 
+## Record and retrieve logs
+
+In **System settings → Data logging**, choose an interval and turn on **Log to microSD** to record readings. The separate system event log is automatic whenever the card can be written. Power down before removing the card to read the files. [Logging controls, file formats and capacity](data-logging.md)
+
 ## Change Wi-Fi or clock settings
 
 Edit `network.txt` at the root of the microSD card, reinsert the card, and restart. A valid profile on the card overrides the onboard copy. Once saved, the device can start without the card. For DHCP, static IPv4, or Enterprise Wi-Fi fields and certificate files, see the [network configuration reference](network-configuration.md).
@@ -64,9 +68,10 @@ Scan with a BTHome v2-compatible receiver or inspect the packet with a BLE scann
 | Symptom | Check |
 | --- | --- |
 | Sensor unavailable | Verify VIN, common ground, SDA and SCL. The SHT45 should respond at I²C address `0x44`. |
-| microSD unavailable or missing network.txt | Check FAT32 formatting, card seating, and the filename at the root of the card. |
+| microSD unavailable or missing network.txt | Check FAT16 or FAT32 formatting, card seating, and the filename at the root of the card. |
 | Invalid network.txt | Check spelling, static IPv4 settings, and the device name length. Restart after edits. |
 | Wi-Fi connecting | Check the 2.4 GHz network and password. For a static IP, check the subnet and ensure the address is unused. |
 | Waiting for NTP | Check the gateway, DNS and whether the configured NTP server is reachable on UDP port 123. |
 | HTTP timeout | Check the displayed IP, LAN client isolation and reachability from the poller. |
+| Log write failed | Check the card is writable and has free space. Power down before reseating it. |
 | No BLE readings | Check that Broadcast is enabled, then move the receiver closer and check for a valid reading on the display. Look for service data UUID `0xFCD2` in the scan. |
