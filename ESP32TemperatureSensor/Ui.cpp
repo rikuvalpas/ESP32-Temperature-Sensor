@@ -12,13 +12,15 @@ constexpr uint32_t Foreground = 0xffffff;
 constexpr uint32_t Connected = 0x67e8ad;
 constexpr uint32_t Offline = 0xfcc779;
 constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings",
-                                  "Screen settings", "BLE settings", "Network monitor"};
+                                  "Screen settings", "BLE settings", "Network monitor", "Data logging"};
 
 lv_obj_t *indicator;
 lv_obj_t *value;
 lv_obj_t *detail;
 lv_obj_t *brightnessLabel;
 lv_obj_t *networkLabel;
+lv_obj_t *logIntervalLabel;
+lv_obj_t *logStatusLabel;
 UiAction dispatch;
 
 void setLabel(lv_obj_t *label, const char *text) {
@@ -43,7 +45,7 @@ void navigate(lv_event_t *event) {
 void change(lv_event_t *event) {
   const auto action = static_cast<Action>(reinterpret_cast<intptr_t>(lv_event_get_user_data(event)));
   lv_obj_t *obj = lv_event_get_target_obj(event);
-  const int val = action == Action::Brightness ? lv_slider_get_value(obj) :
+  const int val = action == Action::Brightness || action == Action::LogInterval ? lv_slider_get_value(obj) :
                   lv_obj_has_state(obj, LV_STATE_CHECKED);
   dispatch(action, val);
 }
@@ -99,6 +101,7 @@ void buildUi(Page page, const UiState &state, UiAction action) {
   const int footer = height - 43;
   indicator = label(root, "", 8, 7, width - 16, Offline, true);
   value = detail = brightnessLabel = networkLabel = nullptr;
+  logIntervalLabel = logStatusLabel = nullptr;
   label(root, Titles[static_cast<int>(page)], 8, 30, width - 16, Foreground, true);
 
   if (measurement) {
@@ -114,11 +117,11 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     detail = label(root, "", 8, wide ? 88 : 165, width - 16, Muted, true);
     button(root, "Next screen", next, (width - 142) / 2, footer, 142);
   } else if (page == Page::System) {
-    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network};
-    for (int i = 0; i < 3; ++i) {
+    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging};
+    for (int i = 0; i < 4; ++i) {
       const int w = wide ? 144 : width - 24;
-      const int x = wide && i < 2 ? 10 + i * 156 : (width - w) / 2;
-      const int y = wide ? (i == 2 ? 89 : 53) : 69 + i * 58;
+      const int x = wide ? 10 + (i % 2) * 156 : (width - w) / 2;
+      const int y = wide ? 53 + (i / 2) * 36 : 62 + i * 49;
       button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 31 : 42);
     }
     button(root, "Readings", Page::Temperature, (width - 142) / 2, footer, 142);
@@ -141,8 +144,21 @@ void buildUi(Page page, const UiState &state, UiAction action) {
       label(root, wide ? "Broadcast readings" : "Broadcast", 12, wide ? 63 : 87, 175, Foreground);
       toggle(root, wide ? 252 : 113, wide ? 59 : 83, state.ble, Action::Ble);
       label(root, "BTHome v2", 12, wide ? 94 : 140, width - 24, Muted, true);
-    } else {
+    } else if (page == Page::Network) {
       monitor(root, width, height);
+    } else {
+      label(root, "Log to microSD", 12, wide ? 56 : 75, 132, Foreground);
+      toggle(root, wide ? 132 : 116, wide ? 52 : 98, state.logging, Action::Logging);
+      logStatusLabel = label(root, "", wide ? 179 : 12, wide ? 51 : 132,
+                             wide ? 129 : width - 24, Muted, !wide);
+      logIntervalLabel = label(root, "", 12, wide ? 84 : 177, width - 24, Foreground, true);
+      lv_obj_t *slider = lv_slider_create(root);
+      lv_obj_set_size(slider, width - 52, 12);
+      lv_obj_set_pos(slider, 26, wide ? 106 : 212);
+      lv_slider_set_range(slider, MinimumLogMinutes, MaximumLogMinutes);
+      lv_slider_set_value(slider, state.logMinutes, LV_ANIM_OFF);
+      lv_obj_add_event_cb(slider, change, LV_EVENT_VALUE_CHANGED,
+                          reinterpret_cast<void *>(static_cast<intptr_t>(Action::LogInterval)));
     }
   }
   refreshUi(state);
@@ -158,7 +174,10 @@ void refreshUi(const UiState &state) {
   setLabel(value, state.value);
   setLabel(detail, state.detail);
   setLabel(networkLabel, state.network);
+  setLabel(logStatusLabel, state.logStatus);
   char text[25];
   std::snprintf(text, sizeof(text), "Brightness %d%%", state.brightness);
   setLabel(brightnessLabel, text);
+  std::snprintf(text, sizeof(text), "Interval %d min", state.logMinutes);
+  setLabel(logIntervalLabel, text);
 }

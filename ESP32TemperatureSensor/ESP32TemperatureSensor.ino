@@ -1,11 +1,14 @@
 #include "Board.h"
+#include "DataLog.h"
 #include "NetworkConfig.h"
 #include "Services.h"
+#include "SystemLog.h"
 #include "Ui.h"
 
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp32-hal-cpu.h>
+#include <esp_system.h>
 #include <time.h>
 
 namespace {
@@ -13,7 +16,7 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.1.1";
+constexpr const char *Version = "1.2.0";
 
 Preferences preferences;
 bool preferencesReady = false;
@@ -21,6 +24,8 @@ bool displayReady = false;
 bool autoDim = true;
 bool landscape = false;
 bool bleEnabled = true;
+bool loggingEnabled = false;
+int logMinutes = DefaultLogMinutes;
 bool dimmed = false;
 bool wakeTouch = false;
 bool touched = false;
@@ -104,9 +109,17 @@ void handleAction(Action action, int newValue) {
     case Action::Ble:
       setBleEnabled(bleEnabled = newValue);
       break;
+    case Action::Logging:
+      loggingEnabled = newValue;
+      configureDataLog(loggingEnabled, logMinutes);
+      break;
+    case Action::LogInterval:
+      logMinutes = newValue;
+      configureDataLog(loggingEnabled, logMinutes);
+      break;
   }
   changedAt = millis();
-  savePending = preferencesReady;
+  savePending = true;
 }
 
 void updateUi(bool full) {
@@ -120,6 +133,9 @@ void updateUi(bool full) {
   state.landscape = landscape;
   state.brightness = brightness;
   state.ble = bleEnabled;
+  state.logging = loggingEnabled;
+  state.logMinutes = logMinutes;
+  state.logStatus = dataLogStatus();
 
   char value[32], date[16];
   if (currentPage == Page::Temperature || currentPage == Page::Humidity) {
@@ -158,7 +174,13 @@ void setup() {
                           setCpuFrequencyMhz(CpuFrequencyMhz);
   Serial.begin(115200);
   Serial.printf("ESP32 Temperature Sensor %s\n", Version);
+  const esp_reset_reason_t reason = esp_reset_reason();
+  logSystemEvent(reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT ||
+                         reason == ESP_RST_TASK_WDT || reason == ESP_RST_WDT ||
+                         reason == ESP_RST_BROWNOUT ? LogLevel::Warning : LogLevel::Info,
+                 "Firmware %s booted, reset_reason=%d", Version, int(reason));
   if (!clockReady) Serial.println("Could not select 80 MHz CPU clock");
+  if (!clockReady) logSystemEvent(LogLevel::Error, "Could not select 80 MHz CPU clock");
   Serial.printf("CPU clock: %lu MHz\n", static_cast<unsigned long>(getCpuFrequencyMhz()));
   beginBoardBus();
   loadNetworkSettings();
@@ -169,7 +191,11 @@ void setup() {
     autoDim = preferences.getBool("auto-dim", true);
     landscape = preferences.getBool("landscape", false);
     bleEnabled = preferences.getBool("ble", true);
-  }
+    loggingEnabled = preferences.getBool("logging", false);
+    logMinutes = constrain(int(preferences.getUChar("log-minutes", DefaultLogMinutes)),
+                           MinimumLogMinutes, MaximumLogMinutes);
+  } else logSystemEvent(LogLevel::Error, "Settings storage unavailable");
+  configureDataLog(loggingEnabled, logMinutes);
   displayReady = beginDisplay(touchRead);
   if (displayReady) {
     setDisplayLandscape(landscape);
@@ -177,6 +203,7 @@ void setup() {
     setBacklight(brightness);
   } else {
     Serial.println("LCD initialization failed");
+    logSystemEvent(LogLevel::Error, "LCD initialization failed");
   }
   setBleEnabled(bleEnabled);
   beginServices();
@@ -200,10 +227,19 @@ void loop() {
     setBacklight(brightness, true);
   }
   if (savePending && now - changedAt >= 1000 && now - lastTouch >= 250) {
-    preferences.putUChar("brightness", brightness);
-    preferences.putBool("auto-dim", autoDim);
-    preferences.putBool("landscape", landscape);
-    preferences.putBool("ble", bleEnabled);
+    bool saved = preferencesReady;
+    if (preferencesReady) {
+      saved &= preferences.putUChar("brightness", brightness) != 0;
+      saved &= preferences.putBool("auto-dim", autoDim) != 0;
+      saved &= preferences.putBool("landscape", landscape) != 0;
+      saved &= preferences.putBool("ble", bleEnabled) != 0;
+      saved &= preferences.putBool("logging", loggingEnabled) != 0;
+      saved &= preferences.putUChar("log-minutes", logMinutes) != 0;
+    }
+    logSystemEvent(saved ? LogLevel::Info : LogLevel::Error,
+                   "Settings %s: brightness=%d auto_dim=%d landscape=%d ble=%d logging=%d interval_min=%d",
+                   saved ? "saved" : "applied but save failed", brightness, autoDim, landscape,
+                   bleEnabled, loggingEnabled, logMinutes);
     savePending = false;
   }
   if (now - lastSample >= SampleEveryMs) {
@@ -211,6 +247,8 @@ void loop() {
     sampleSensor();
   }
   serviceConnections();
+  serviceDataLog(now, reading);
+  serviceSystemLog(millis());
   if (displayReady && now - lastRefresh >= 250) {
     lastRefresh = now;
     updateUi(false);

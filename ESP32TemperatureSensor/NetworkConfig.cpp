@@ -1,5 +1,6 @@
 #include "NetworkConfig.h"
 #include "Board.h"
+#include "SystemLog.h"
 
 #include <Preferences.h>
 #include <SD.h>
@@ -215,12 +216,16 @@ bool enableEnterprise(const NetworkConfig &p) {
 bool loadNetworkConfig() {
   Preferences storage;
   const bool available = storage.begin("network", false);
+  if (!available) logSystemEvent(LogLevel::Error, "Network profile storage unavailable");
   Blob saved;
   if (available) {
     size_t size = storage.getBytesLength("profile");
     if (size && size <= MaxProfile) {
       saved.resize(size);
-      if (storage.getBytes("profile", saved.data(), size) != size) saved.clear();
+      if (storage.getBytes("profile", saved.data(), size) != size) {
+        saved.clear();
+        logSystemEvent(LogLevel::Error, "Onboard network profile read failed");
+      }
     }
   }
 
@@ -239,9 +244,15 @@ bool loadNetworkConfig() {
         network = std::move(card);
         configSource = "microSD";
         configNotice = "";
-        if (incoming != saved &&
-            (!available || storage.putBytes("profile", incoming.data(), incoming.size()) != incoming.size())) {
-          configNotice = "Profile not saved";
+        if (incoming != saved) {
+          if (!available || storage.putBytes("profile", incoming.data(), incoming.size()) != incoming.size()) {
+            configNotice = "Profile not saved";
+            logSystemEvent(LogLevel::Error, "Changed microSD network profile applied but could not be saved");
+          } else {
+            logSystemEvent(LogLevel::Info, "New or changed microSD network profile saved onboard");
+          }
+        } else {
+          logSystemEvent(LogLevel::Info, "Unchanged microSD network profile applied");
         }
         return true;
       }
@@ -250,9 +261,13 @@ bool loadNetworkConfig() {
   }
   if (!saved.empty() && unpack(saved, network)) {
     configSource = "Onboard";
+    if (configNotice[0]) logSystemEvent(LogLevel::Warning, "%s", configNotice);
+    logSystemEvent(LogLevel::Info, "Onboard network profile applied");
     return true;
   }
+  if (!saved.empty()) logSystemEvent(LogLevel::Error, "Onboard network profile invalid");
   if (!configNotice[0]) configNotice = "No saved profile";
+  logSystemEvent(LogLevel::Warning, "Network configuration unavailable: %s", configNotice);
   network = NetworkConfig{};
   return false;
 }

@@ -1,6 +1,6 @@
 # User guide
 
-![LVGL simulator screenshots in portrait mode](images/screens-v1.1.png)
+![LVGL simulator screenshots from version 1.1 in portrait mode](images/screens-v1.1.png)
 
 ## Readings and controls
 
@@ -11,17 +11,18 @@
 
 ## System settings
 
-![Navigation from System settings to Screen settings, BLE settings, and Network monitor](images/settings-navigation.svg)
+![Navigation from System settings to Screen settings, BLE settings, Network monitor, and Data logging](images/settings-navigation.svg)
 
 | Page | Controls and information |
 | --- | --- |
 | Screen settings | **Auto dim** reduces brightness after 15 seconds of inactivity. The dimmed level is 5% of the current normal backlight setting, rounded to the nearest PWM step. The first tap wakes the display. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
 | BLE settings | **Broadcast** starts or stops BTHome v2 advertisements. Temperature and humidity remain available on the screen and over HTTP. |
 | Network monitor | Shows the link state, configuration source and import warnings, SSID, authentication, and DHCP or static mode. When connected, it shows address, subnet mask, gateway, DNS and signal strength. For a disconnected static profile, it shows configured addresses. Scroll to see all fields, especially in landscape. |
+| Data logging | Turn microSD CSV logging on or off and choose a 10–120 minute interval. Defaults to off and 60 minutes. See [microSD data logging](data-logging.md). |
 
-The display and BLE preferences save automatically shortly after adjustment. The default is portrait, 75% brightness, auto dim enabled and BLE broadcast enabled. **Back** returns from each settings page to the system menu.
+The display, BLE and logging preferences save automatically shortly after adjustment. The default is portrait, 75% brightness, auto dim enabled and BLE broadcast enabled. **Back** returns from each settings page to the system menu.
 
-![LVGL simulator screenshots in landscape mode](images/landscape-v1.1.png)
+![LVGL simulator screenshots from version 1.1 in landscape mode](images/landscape-v1.1.png)
 
 ## Change Wi-Fi or clock settings
 

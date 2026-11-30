@@ -1,9 +1,10 @@
 #pragma once
 
 #include <lvgl.h>
+#include "DataLog.h"
 
-enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network };
-enum class Action { Navigate, Dim, Brightness, Landscape, Ble };
+enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging };
+enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval };
 
 struct UiState {
   const char *indicator = "";
@@ -11,11 +12,14 @@ struct UiState {
   const char *value = "";
   const char *detail = "";
   const char *network = "";
+  const char *logStatus = "";
   bool online = false;
   bool dim = true;
   bool landscape = false;
   bool ble = true;
+  bool logging = false;
   int brightness = 75;
+  int logMinutes = DefaultLogMinutes;
 };
 
 using UiAction = void (*)(Action, int);

@@ -1,5 +1,6 @@
 #include "Services.h"
 #include "NetworkConfig.h"
+#include "SystemLog.h"
 
 #include <Adafruit_SHT4x.h>
 #include <BLEDevice.h>
@@ -17,6 +18,7 @@ bool networkReady = false;
 bool sensorReady = false;
 bool advertising = false;
 bool advertisingEnabled = true;
+bool advertisingFailed = false;
 String deviceId;
 Adafruit_SHT4x sensor;
 BLEAdvertising *beacon = nullptr;
@@ -46,12 +48,16 @@ void updateAdvertisement() {
   if (!beacon) return;
   if (advertising) {
     if (!beacon->stop()) {
-      Serial.println("BLE advertisement stop failed");
+      if (!advertisingFailed) logSystemEvent(LogLevel::Error, "BLE advertisement stop failed");
+      advertisingFailed = true;
       return;
     }
     advertising = false;
   }
-  if (!advertisingEnabled || !reading.valid) return;
+  if (!advertisingEnabled || !reading.valid) {
+    advertisingFailed = false;
+    return;
+  }
   const uint16_t temp = static_cast<uint16_t>(lroundf(reading.temperature * 100));
   const uint16_t rh = lroundf(reading.humidity * 100);
   const uint8_t payload[] = {0x40, 0x02, uint8_t(temp), uint8_t(temp >> 8),
@@ -62,7 +68,12 @@ void updateAdvertisement() {
                       String(reinterpret_cast<const char *>(payload), sizeof(payload)));
   data.setName(deviceName);
   if (beacon->setAdvertisementData(data)) advertising = beacon->start();
-  if (!advertising) Serial.println("BLE advertisement update failed");
+  if (!advertising && !advertisingFailed) {
+    logSystemEvent(LogLevel::Error, "BLE advertisement update failed");
+  } else if (advertising && advertisingFailed) {
+    logSystemEvent(LogLevel::Info, "BLE advertisement recovered");
+  }
+  advertisingFailed = !advertising;
 }
 }
 
@@ -94,12 +105,13 @@ void beginServices() {
     beacon->setAdvertisementType(BLE_GAP_CONN_MODE_NON);
     beacon->setMinInterval(800);  // 500 ms, in 0.625 ms units.
     beacon->setMaxInterval(960);
-  }
+  } else logSystemEvent(LogLevel::Error, "BLE advertising initialization failed");
 
   if (!networkReady) return;
   if (!startNetwork()) {
     networkStatus = "Wi-Fi setup failed";
     Serial.println(networkStatus);
+    logSystemEvent(LogLevel::Error, "Wi-Fi setup failed");
     networkReady = false;
     return;
   }
@@ -112,24 +124,48 @@ void beginServices() {
 void serviceConnections() {
   if (!networkReady) return;
   static bool wasConnected = false;
+  static bool connectionWarning = false;
+  static bool clockSynced = false;
+  static bool ntpWarning = false;
+  static uint32_t connectedAt = 0;
   static uint32_t lastRetry = millis();
   const bool connected = WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress();
   if (connected) {
     if (!wasConnected) {
+      connectionWarning = false;
+      connectedAt = millis();
+      logSystemEvent(LogLevel::Info, "Wi-Fi connected using %s", network.ip == IPAddress() ? "DHCP" : "static IPv4");
       Serial.print("HTTP address: ");
       Serial.println(WiFi.localIP());
       configTzTime(network.timezone.c_str(), network.ntp.c_str());
     }
+    if (!clockSynced && time(nullptr) >= 1704067200) {
+      clockSynced = true;
+      logSystemEvent(LogLevel::Info, "UTC clock synchronized");
+    } else if (!clockSynced && !ntpWarning && millis() - connectedAt >= 120000) {
+      ntpWarning = true;
+      logSystemEvent(LogLevel::Warning, "NTP has not synchronized after two minutes online");
+    }
     server.handleClient();
   } else if (millis() - lastRetry >= 30000) {
     lastRetry = millis();
+    if (!connectionWarning && !wasConnected) {
+      connectionWarning = true;
+      logSystemEvent(LogLevel::Warning, "Wi-Fi unavailable; retrying connection");
+    }
     WiFi.reconnect();
+  }
+  if (!connected && wasConnected) {
+    connectionWarning = true;
+    logSystemEvent(LogLevel::Warning, "Wi-Fi disconnected");
   }
   networkStatus = connected ? "Wi-Fi connected" : "Wi-Fi connecting";
   wasConnected = connected;
 }
 
 void sampleSensor() {
+  static bool sampled = false;
+  const bool wasValid = reading.valid;
   if (!sensorReady) {
     sensorReady = sensor.begin(&Wire);
     if (sensorReady) {
@@ -146,5 +182,10 @@ void sampleSensor() {
   } else {
     sensorReady = false;
   }
+  if ((!sampled && !reading.valid) || (sampled && reading.valid != wasValid)) {
+    logSystemEvent(reading.valid ? LogLevel::Info : LogLevel::Warning,
+                   "SHT45 %s", reading.valid ? "reading available" : "reading unavailable");
+  }
+  sampled = true;
   updateAdvertisement();
 }
