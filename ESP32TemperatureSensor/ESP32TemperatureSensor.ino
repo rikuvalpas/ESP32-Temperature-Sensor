@@ -3,6 +3,7 @@
 #include "NetworkConfig.h"
 #include "Services.h"
 #include "SystemLog.h"
+#include "Telemetry.h"
 #include "Ui.h"
 
 #include <Preferences.h>
@@ -16,7 +17,7 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.2.0";
+constexpr const char *Version = "1.3.0";
 
 Preferences preferences;
 bool preferencesReady = false;
@@ -163,6 +164,11 @@ void updateUi(bool full) {
   }
   const String summary = currentPage == Page::Network ? monitorText(state.online) : String();
   state.network = summary.c_str();
+  char telemetry[224];
+  if (currentPage == Page::Telemetry) {
+    telemetryStatus(telemetry, sizeof(telemetry));
+    state.telemetry = telemetry;
+  }
   if (full) buildUi(currentPage, state, handleAction);
   else refreshUi(state);
 }
@@ -184,6 +190,7 @@ void setup() {
   Serial.printf("CPU clock: %lu MHz\n", static_cast<unsigned long>(getCpuFrequencyMhz()));
   beginBoardBus();
   loadNetworkSettings();
+  loadTelemetryProfile();
   beginTouch();
   preferencesReady = preferences.begin("display", false);
   if (preferencesReady) {
@@ -207,6 +214,7 @@ void setup() {
   }
   setBleEnabled(bleEnabled);
   beginServices();
+  beginTelemetry();
   sampleSensor();
   lastSample = lastTouch = millis();
 }
@@ -248,6 +256,7 @@ void loop() {
   }
   serviceConnections();
   serviceDataLog(now, reading);
+  serviceTelemetry(now, reading);
   serviceSystemLog(millis());
   if (displayReady && now - lastRefresh >= 250) {
     lastRefresh = now;

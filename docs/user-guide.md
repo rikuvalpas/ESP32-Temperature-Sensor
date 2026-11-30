@@ -11,7 +11,7 @@
 
 ## System settings
 
-![Navigation from System settings to Screen settings, BLE settings, Network monitor, and Data logging](images/settings-navigation.svg)
+![Navigation from System settings to Screen settings, BLE settings, Network monitor, Data logging, and Cloud upload](images/settings-navigation.svg)
 
 | Page | Controls and information |
 | --- | --- |
@@ -19,6 +19,7 @@
 | BLE settings | **Broadcast** starts or stops BTHome v2 advertisements. Temperature and humidity remain available on the screen and over HTTP. |
 | Network monitor | Shows the link state, configuration source and import warnings, SSID, authentication, and DHCP or static mode. When connected, it shows address, subnet mask, gateway, DNS and signal strength. For a disconnected static profile, it shows configured addresses. Scroll to see all fields, especially in landscape. |
 | Data logging | Turn microSD CSV logging on or off and choose a 10–120 minute interval. Defaults to off and 60 minutes. See [microSD data logging](data-logging.md). |
+| Cloud upload | Shows HTTPS upload status, profile source, interval, last success, and queue counts. Configure it with [telemetry.txt](cloud-telemetry.md). |
 
 The display, BLE and logging preferences save automatically shortly after adjustment. The default is portrait, 75% brightness, auto dim enabled and BLE broadcast enabled. **Back** returns from each settings page to the system menu.
 
@@ -62,6 +63,10 @@ Scan with a BTHome v2-compatible receiver or inspect the packet with a BLE scann
 | Service data UUID `0xFCD2`, device information `0x40` | BTHome v2, periodic and unencrypted |
 | Object `0x02` | Temperature, signed little-endian 16-bit integer × 0.01 °C |
 | Object `0x03` | Relative humidity, unsigned little-endian 16-bit integer × 0.01% |
+
+## Send readings to a cloud server
+
+Use **System settings → Cloud upload** to monitor outbound HTTPS telemetry. The [cloud telemetry guide](cloud-telemetry.md) covers provisioning, authentication and the receiver contract.
 
 ## Troubleshooting
 

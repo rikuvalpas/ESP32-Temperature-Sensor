@@ -1,0 +1,7 @@
+# Copy to the microSD root as telemetry.txt. Replace the endpoint and token.
+# Copy the server's trusted CA certificate in PEM format to the same directory.
+enabled=true
+endpoint=https://heating.example.com/api/v1/sensor-readings
+interval_minutes=15
+token=REPLACE_WITH_A_UNIQUE_64_CHARACTER_LOWERCASE_HEX_TOKEN
+ca_file=telemetry-ca.pem

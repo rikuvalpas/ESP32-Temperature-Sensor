@@ -39,6 +39,10 @@ The breakout's 3V pad is its regulator output. When using a STEMMA QT cable, ver
 4. In **BLE settings**, verify the broadcast switch. If enabled, look for the device in a BTHome-compatible scanner. Wait at least one second after any settings change before restarting to check persistence.
 5. With a card inserted, check `system.log` for a boot entry. If you enable **Data logging**, wait for **Last write OK** and confirm that `readings.csv` contains a timestamped row. Power down before removing the card. [Logging guide](data-logging.md)
 
+## Optional cloud upload
+
+After verifying Wi-Fi and the clock, follow the [cloud telemetry guide](cloud-telemetry.md) to provision a receiver and enable outbound uploads.
+
 ## Power and heat
 
 The sketch selects an 80 MHz CPU clock before starting the LCD, Wi-Fi or BLE, and reports the actual clock on the USB serial monitor at 115200 baud. This is the lowest Arduino board-menu clock marked for Wi-Fi on this ESP32-C6 target. Automatic dimming is enabled on a fresh install. After 15 seconds of inactivity, the backlight drops to 5% of its normal level, rounded to the nearest PWM step. A saved Auto dim preference continues to apply. [Espressif ESP32-C6 power management](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32c6/api-reference/system/power_management.html)

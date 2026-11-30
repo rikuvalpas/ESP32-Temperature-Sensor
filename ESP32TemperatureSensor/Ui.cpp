@@ -12,13 +12,15 @@ constexpr uint32_t Foreground = 0xffffff;
 constexpr uint32_t Connected = 0x67e8ad;
 constexpr uint32_t Offline = 0xfcc779;
 constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings",
-                                  "Screen settings", "BLE settings", "Network monitor", "Data logging"};
+                                  "Screen settings", "BLE settings", "Network monitor", "Data logging",
+                                  "Cloud upload"};
 
 lv_obj_t *indicator;
 lv_obj_t *value;
 lv_obj_t *detail;
 lv_obj_t *brightnessLabel;
 lv_obj_t *networkLabel;
+lv_obj_t *telemetryLabel;
 lv_obj_t *logIntervalLabel;
 lv_obj_t *logStatusLabel;
 UiAction dispatch;
@@ -72,7 +74,7 @@ void toggle(lv_obj_t *parent, int x, int y, bool on, Action action) {
                       reinterpret_cast<void *>(static_cast<intptr_t>(action)));
 }
 
-void monitor(lv_obj_t *root, int width, int height) {
+lv_obj_t *monitor(lv_obj_t *root, int width, int height) {
   lv_obj_t *panel = lv_obj_create(root);
   lv_obj_set_pos(panel, 10, 51);
   lv_obj_set_size(panel, width - 20, height - 103);
@@ -80,7 +82,7 @@ void monitor(lv_obj_t *root, int width, int height) {
   lv_obj_set_style_border_width(panel, 0, 0);
   lv_obj_set_style_pad_all(panel, 7, 0);
   lv_obj_set_scroll_dir(panel, LV_DIR_VER);
-  networkLabel = label(panel, "", 0, 0, width - 36, Foreground);
+  return label(panel, "", 0, 0, width - 36, Foreground);
 }
 }
 
@@ -101,6 +103,7 @@ void buildUi(Page page, const UiState &state, UiAction action) {
   const int footer = height - 43;
   indicator = label(root, "", 8, 7, width - 16, Offline, true);
   value = detail = brightnessLabel = networkLabel = nullptr;
+  telemetryLabel = nullptr;
   logIntervalLabel = logStatusLabel = nullptr;
   label(root, Titles[static_cast<int>(page)], 8, 30, width - 16, Foreground, true);
 
@@ -117,12 +120,12 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     detail = label(root, "", 8, wide ? 88 : 165, width - 16, Muted, true);
     button(root, "Next screen", next, (width - 142) / 2, footer, 142);
   } else if (page == Page::System) {
-    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging};
-    for (int i = 0; i < 4; ++i) {
+    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging, Page::Telemetry};
+    for (int i = 0; i < 5; ++i) {
       const int w = wide ? 144 : width - 24;
-      const int x = wide ? 10 + (i % 2) * 156 : (width - w) / 2;
-      const int y = wide ? 53 + (i / 2) * 36 : 62 + i * 49;
-      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 31 : 42);
+      const int x = wide && i < 4 ? 10 + (i % 2) * 156 : (width - w) / 2;
+      const int y = wide ? 51 + (i / 2) * 26 : 57 + i * 42;
+      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 23 : 36);
     }
     button(root, "Readings", Page::Temperature, (width - 142) / 2, footer, 142);
   } else {
@@ -145,7 +148,9 @@ void buildUi(Page page, const UiState &state, UiAction action) {
       toggle(root, wide ? 252 : 113, wide ? 59 : 83, state.ble, Action::Ble);
       label(root, "BTHome v2", 12, wide ? 94 : 140, width - 24, Muted, true);
     } else if (page == Page::Network) {
-      monitor(root, width, height);
+      networkLabel = monitor(root, width, height);
+    } else if (page == Page::Telemetry) {
+      telemetryLabel = monitor(root, width, height);
     } else {
       label(root, "Log to microSD", 12, wide ? 56 : 75, 132, Foreground);
       toggle(root, wide ? 132 : 116, wide ? 52 : 98, state.logging, Action::Logging);
@@ -174,6 +179,7 @@ void refreshUi(const UiState &state) {
   setLabel(value, state.value);
   setLabel(detail, state.detail);
   setLabel(networkLabel, state.network);
+  setLabel(telemetryLabel, state.telemetry);
   setLabel(logStatusLabel, state.logStatus);
   char text[25];
   std::snprintf(text, sizeof(text), "Brightness %d%%", state.brightness);

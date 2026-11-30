@@ -3,7 +3,7 @@
 #include <lvgl.h>
 #include "DataLog.h"
 
-enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging };
+enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging, Telemetry };
 enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval };
 
 struct UiState {
@@ -13,6 +13,7 @@ struct UiState {
   const char *detail = "";
   const char *network = "";
   const char *logStatus = "";
+  const char *telemetry = "";
   bool online = false;
   bool dim = true;
   bool landscape = false;

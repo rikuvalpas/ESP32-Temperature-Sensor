@@ -11,6 +11,7 @@
 
 Reading reading;
 String deviceName;
+String deviceId;
 const char *networkStatus = "Wi-Fi not configured";
 
 namespace {
@@ -19,7 +20,6 @@ bool sensorReady = false;
 bool advertising = false;
 bool advertisingEnabled = true;
 bool advertisingFailed = false;
-String deviceId;
 Adafruit_SHT4x sensor;
 BLEAdvertising *beacon = nullptr;
 WebServer server(80);
@@ -179,6 +179,7 @@ void sampleSensor() {
   if (reading.valid) {
     reading.temperature = temperature.temperature;
     reading.humidity = constrain(humidity.relative_humidity, 0.0f, 100.0f);
+    reading.measuredAt = time(nullptr);
   } else {
     sensorReady = false;
   }
