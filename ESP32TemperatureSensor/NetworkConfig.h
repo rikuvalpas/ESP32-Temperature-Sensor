@@ -22,3 +22,4 @@ extern const char *configNotice;
 
 bool loadNetworkConfig();
 bool startNetwork();
+bool saveBluetoothNetwork(const String &ssid, const String &password);

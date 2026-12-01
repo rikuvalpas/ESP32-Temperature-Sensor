@@ -13,7 +13,7 @@ constexpr uint32_t Connected = 0x67e8ad;
 constexpr uint32_t Offline = 0xfcc779;
 constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings",
                                   "Screen settings", "BLE settings", "Network monitor", "Data logging",
-                                  "Cloud upload"};
+                                  "Cloud upload", "Bluetooth setup", "Factory reset"};
 
 lv_obj_t *indicator;
 lv_obj_t *value;
@@ -21,6 +21,8 @@ lv_obj_t *detail;
 lv_obj_t *brightnessLabel;
 lv_obj_t *networkLabel;
 lv_obj_t *telemetryLabel;
+lv_obj_t *bluetoothLabel;
+lv_obj_t *resetLabel;
 lv_obj_t *logIntervalLabel;
 lv_obj_t *logStatusLabel;
 UiAction dispatch;
@@ -52,15 +54,25 @@ void change(lv_event_t *event) {
   dispatch(action, val);
 }
 
-void button(lv_obj_t *parent, const char *text, Page destination, int x, int y, int w, int h = 36) {
+lv_obj_t *makeButton(lv_obj_t *parent, const char *text, int x, int y, int w, int h) {
   lv_obj_t *obj = lv_button_create(parent);
   lv_obj_set_size(obj, w, h);
   lv_obj_set_pos(obj, x, y);
-  lv_obj_add_event_cb(obj, navigate, LV_EVENT_CLICKED,
-                      reinterpret_cast<void *>(static_cast<intptr_t>(destination)));
   lv_obj_t *caption = lv_label_create(obj);
   lv_label_set_text(caption, text);
   lv_obj_center(caption);
+  return obj;
+}
+
+void button(lv_obj_t *parent, const char *text, Page destination, int x, int y, int w, int h = 36) {
+  lv_obj_add_event_cb(makeButton(parent, text, x, y, w, h), navigate, LV_EVENT_CLICKED,
+                      reinterpret_cast<void *>(static_cast<intptr_t>(destination)));
+}
+
+void actionButton(lv_obj_t *parent, const char *text, Action action, int x, int y, int w) {
+  lv_obj_add_event_cb(makeButton(parent, text, x, y, w, 36), [](lv_event_t *event) {
+    dispatch(static_cast<Action>(reinterpret_cast<intptr_t>(lv_event_get_user_data(event))), 0);
+  }, LV_EVENT_CLICKED, reinterpret_cast<void *>(static_cast<intptr_t>(action)));
 }
 
 void toggle(lv_obj_t *parent, int x, int y, bool on, Action action) {
@@ -104,6 +116,8 @@ void buildUi(Page page, const UiState &state, UiAction action) {
   indicator = label(root, "", 8, 7, width - 16, Offline, true);
   value = detail = brightnessLabel = networkLabel = nullptr;
   telemetryLabel = nullptr;
+  bluetoothLabel = nullptr;
+  resetLabel = nullptr;
   logIntervalLabel = logStatusLabel = nullptr;
   label(root, Titles[static_cast<int>(page)], 8, 30, width - 16, Foreground, true);
 
@@ -120,14 +134,32 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     detail = label(root, "", 8, wide ? 88 : 165, width - 16, Muted, true);
     button(root, "Next screen", next, (width - 142) / 2, footer, 142);
   } else if (page == Page::System) {
-    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging, Page::Telemetry};
-    for (int i = 0; i < 5; ++i) {
+    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging,
+                                 Page::Telemetry, Page::BluetoothSetup};
+    for (int i = 0; i < 6; ++i) {
       const int w = wide ? 144 : width - 24;
-      const int x = wide && i < 4 ? 10 + (i % 2) * 156 : (width - w) / 2;
-      const int y = wide ? 51 + (i / 2) * 26 : 57 + i * 42;
-      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 23 : 36);
+      const int x = wide ? 10 + (i % 2) * 156 : (width - w) / 2;
+      const int y = wide ? 51 + (i / 2) * 26 : 53 + i * 36;
+      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 23 : 32);
     }
-    button(root, "Readings", Page::Temperature, (width - 142) / 2, footer, 142);
+    button(root, "Readings", Page::Temperature, (width - 152) / 2, footer, 74);
+    button(root, "Reset", Page::Reset, (width - 152) / 2 + 78, footer, 74);
+  } else if (page == Page::BluetoothSetup) {
+    bluetoothLabel = label(root, "", 8, wide ? 49 : 104, width - 16, Foreground, true);
+    if (state.provisioning) {
+      actionButton(root, "Cancel", Action::CancelBluetooth, (width - 142) / 2, footer, 142);
+    } else {
+      actionButton(root, "Start setup", Action::StartBluetooth, (width - 142) / 2, footer - 38, 142);
+      button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
+    }
+  } else if (page == Page::Reset) {
+    resetLabel = label(root, "", 8, wide ? 50 : 86, width - 16, Offline, true);
+    const int gap = wide ? 14 : 3;
+    const int eraseWidth = wide ? 138 : 106;
+    const int cancelWidth = wide ? 88 : 57;
+    const int x = (width - eraseWidth - cancelWidth - gap) / 2;
+    actionButton(root, "Erase flash", Action::FactoryReset, x, footer, eraseWidth);
+    button(root, "Cancel", Page::System, x + eraseWidth + gap, footer, cancelWidth);
   } else {
     button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
     if (page == Page::Screen) {
@@ -180,6 +212,8 @@ void refreshUi(const UiState &state) {
   setLabel(detail, state.detail);
   setLabel(networkLabel, state.network);
   setLabel(telemetryLabel, state.telemetry);
+  setLabel(bluetoothLabel, state.bluetoothSetup);
+  setLabel(resetLabel, state.resetStatus);
   setLabel(logStatusLabel, state.logStatus);
   char text[25];
   std::snprintf(text, sizeof(text), "Brightness %d%%", state.brightness);

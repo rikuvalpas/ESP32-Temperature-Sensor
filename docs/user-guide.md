@@ -1,6 +1,6 @@
 # User guide
 
-![LVGL simulator screenshots from version 1.1 in portrait mode](images/screens-v1.1.png)
+![LVGL simulator screenshots in portrait mode](images/screens-v1.4.png)
 
 ## Readings and controls
 
@@ -11,7 +11,7 @@
 
 ## System settings
 
-![Navigation from System settings to Screen settings, BLE settings, Network monitor, Data logging, and Cloud upload](images/settings-navigation.svg)
+![Navigation from System settings to Screen settings, BLE settings, Network monitor, Data logging, Cloud upload, Bluetooth setup, and factory reset](images/settings-navigation.svg)
 
 | Page | Controls and information |
 | --- | --- |
@@ -20,18 +20,16 @@
 | Network monitor | Shows the link state, configuration source and import warnings, SSID, authentication, and DHCP or static mode. When connected, it shows address, subnet mask, gateway, DNS and signal strength. For a disconnected static profile, it shows configured addresses. Scroll to see all fields, especially in landscape. |
 | Data logging | Turn microSD CSV logging on or off and choose a 10–120 minute interval. Defaults to off and 60 minutes. See [microSD data logging](data-logging.md). |
 | Cloud upload | Shows HTTPS upload status, profile source, interval, last success, and queue counts. Configure it with [telemetry.txt](cloud-telemetry.md). |
+| Bluetooth setup | Set up personal Wi-Fi with DHCP from an iPhone. The sensor restarts into a temporary setup session. [Bluetooth setup guide](bluetooth-setup.md) |
+| Reset | Clears onboard data after confirmation. Use [factory reset](installation.md#factory-reset-the-onboard-data) for the touchscreen and BOOT procedures. |
 
 The display, BLE and logging preferences save automatically shortly after adjustment. The default is portrait, 75% brightness, auto dim enabled and BLE broadcast enabled. **Back** returns from each settings page to the system menu.
 
-![LVGL simulator screenshots from version 1.1 in landscape mode](images/landscape-v1.1.png)
+![LVGL simulator screenshots in landscape mode](images/landscape-v1.4.png)
 
 ## Record and retrieve logs
 
 In **System settings → Data logging**, choose an interval and turn on **Log to microSD** to record readings. The separate system event log is automatic whenever the card can be written. Power down before removing the card to read the files. [Logging controls, file formats and capacity](data-logging.md)
-
-## Change Wi-Fi or clock settings
-
-Edit `network.txt` at the root of the microSD card, reinsert the card, and restart. A valid profile on the card overrides the onboard copy. Once saved, the device can start without the card. For DHCP, static IPv4, or Enterprise Wi-Fi fields and certificate files, see the [network configuration reference](network-configuration.md).
 
 ## Poll over HTTP
 
@@ -67,6 +65,10 @@ Scan with a BTHome v2-compatible receiver or inspect the packet with a BLE scann
 ## Send readings to a cloud server
 
 Use **System settings → Cloud upload** to monitor outbound HTTPS telemetry. The [cloud telemetry guide](cloud-telemetry.md) covers provisioning, authentication and the receiver contract.
+
+## Change Wi-Fi settings or reset the sensor
+
+Use [Bluetooth setup](bluetooth-setup.md) to switch to another personal Wi-Fi network with DHCP. Use [microSD provisioning](network-configuration.md) to change the network profile, device name, time zone or NTP server. The [factory reset](installation.md#factory-reset-the-onboard-data) clears profiles and preferences from onboard flash.
 
 ## Troubleshooting
 

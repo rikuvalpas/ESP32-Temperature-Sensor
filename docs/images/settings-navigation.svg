@@ -1,24 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 224" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1316 224" role="img" aria-labelledby="title">
   <title id="title">System settings navigation</title>
-  <rect width="1100" height="224" rx="14" fill="#edf3f8"/>
+  <rect width="1316" height="224" rx="14" fill="#edf3f8"/>
   <g fill="none" stroke="#64829c" stroke-width="3">
-    <path d="M550 76v56M118 132v-21h864v21M334 111v21M766 111v21"/>
+    <path d="M658 76v35M118 132v-21h1080v21M334 111v21M550 111v21M766 111v21M982 111v21"/>
   </g>
   <g fill="#142942">
-    <rect x="438" y="25" width="224" height="51" rx="8"/>
+    <rect x="546" y="25" width="224" height="51" rx="8"/>
     <rect x="16" y="132" width="204" height="62" rx="8"/>
     <rect x="232" y="132" width="204" height="62" rx="8"/>
     <rect x="448" y="132" width="204" height="62" rx="8"/>
     <rect x="664" y="132" width="204" height="62" rx="8"/>
     <rect x="880" y="132" width="204" height="62" rx="8"/>
+    <rect x="1096" y="132" width="204" height="62" rx="8"/>
   </g>
   <g text-anchor="middle" font-family="sans-serif" fill="#fff" font-size="17">
-    <text x="550" y="57">System settings</text>
+    <text x="658" y="57">System settings</text>
     <text x="118" y="156">Screen settings</text>
     <text x="334" y="156">BLE settings</text>
     <text x="550" y="156">Network monitor</text>
     <text x="766" y="156">Data logging</text>
     <text x="982" y="156">Cloud upload</text>
+    <text x="1198" y="156">Bluetooth setup</text>
   </g>
   <g text-anchor="middle" font-family="sans-serif" fill="#b4d8f5" font-size="13">
     <text x="118" y="177">Dimming · Brightness · Orientation</text>
@@ -26,5 +28,6 @@
     <text x="550" y="177">Profile source · Link · IP settings</text>
     <text x="766" y="177">Log to microSD · Interval</text>
     <text x="982" y="177">Upload status · Queue</text>
+    <text x="1198" y="177">Personal Wi-Fi · DHCP</text>
   </g>
 </svg>

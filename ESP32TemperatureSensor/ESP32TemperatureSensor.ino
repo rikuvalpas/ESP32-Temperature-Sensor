@@ -1,5 +1,7 @@
 #include "Board.h"
+#include "BluetoothSetup.h"
 #include "DataLog.h"
+#include "FactoryReset.h"
 #include "NetworkConfig.h"
 #include "Services.h"
 #include "SystemLog.h"
@@ -17,11 +19,15 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.3.0";
+constexpr const char *Version = "1.4.0";
 
 Preferences preferences;
 bool preferencesReady = false;
 bool displayReady = false;
+bool provisioning = false;
+bool restartForSetup = false;
+bool restartForReset = false;
+const char *resetStatus = "Erase onboard settings\nand data?\nFirmware and microSD stay.";
 bool autoDim = true;
 bool landscape = false;
 bool bleEnabled = true;
@@ -118,6 +124,19 @@ void handleAction(Action action, int newValue) {
       logMinutes = newValue;
       configureDataLog(loggingEnabled, logMinutes);
       break;
+    case Action::StartBluetooth:
+      restartForSetup = requestBluetoothSetup();
+      return;
+    case Action::CancelBluetooth:
+      cancelBluetoothSetup();
+      return;
+    case Action::FactoryReset:
+      restartForReset = requestFactoryReset();
+      if (!restartForReset) {
+        resetStatus = "Could not schedule erase";
+        logSystemEvent(LogLevel::Error, "Factory reset request could not be saved");
+      }
+      return;
   }
   changedAt = millis();
   savePending = true;
@@ -126,8 +145,9 @@ void handleAction(Action action, int newValue) {
 void updateUi(bool full) {
   UiState state;
   const IPAddress ip = WiFi.localIP();
-  state.online = WiFi.status() == WL_CONNECTED && ip != IPAddress();
-  const String indicator = state.online ? String(LV_SYMBOL_WIFI " ") + ip.toString() : String(networkStatus);
+  state.online = !provisioning && WiFi.status() == WL_CONNECTED && ip != IPAddress();
+  const String indicator = state.online ? String(LV_SYMBOL_WIFI " ") + ip.toString() :
+                           String(provisioning ? "Setup mode" : networkStatus);
   state.indicator = indicator.c_str();
   state.device = deviceName.c_str();
   state.dim = autoDim;
@@ -137,6 +157,9 @@ void updateUi(bool full) {
   state.logging = loggingEnabled;
   state.logMinutes = logMinutes;
   state.logStatus = dataLogStatus();
+  state.bluetoothSetup = bluetoothSetupText();
+  state.provisioning = provisioning;
+  state.resetStatus = resetStatus;
 
   char value[32], date[16];
   if (currentPage == Page::Temperature || currentPage == Page::Humidity) {
@@ -189,9 +212,11 @@ void setup() {
   if (!clockReady) logSystemEvent(LogLevel::Error, "Could not select 80 MHz CPU clock");
   Serial.printf("CPU clock: %lu MHz\n", static_cast<unsigned long>(getCpuFrequencyMhz()));
   beginBoardBus();
+  beginTouch();
+  displayReady = beginDisplay(touchRead);
+  checkFactoryReset(displayReady);
   loadNetworkSettings();
   loadTelemetryProfile();
-  beginTouch();
   preferencesReady = preferences.begin("display", false);
   if (preferencesReady) {
     brightness = constrain(int(preferences.getUChar("brightness", 75)), MinimumBrightness, 100);
@@ -203,8 +228,12 @@ void setup() {
                            MinimumLogMinutes, MaximumLogMinutes);
   } else logSystemEvent(LogLevel::Error, "Settings storage unavailable");
   configureDataLog(loggingEnabled, logMinutes);
-  displayReady = beginDisplay(touchRead);
   if (displayReady) {
+    provisioning = consumeBluetoothSetupRequest();
+    if (provisioning) {
+      currentPage = requestedPage = Page::BluetoothSetup;
+      beginBluetoothSetup();
+    }
     setDisplayLandscape(landscape);
     updateUi(true);
     setBacklight(brightness);
@@ -212,6 +241,7 @@ void setup() {
     Serial.println("LCD initialization failed");
     logSystemEvent(LogLevel::Error, "LCD initialization failed");
   }
+  if (provisioning) return;
   setBleEnabled(bleEnabled);
   beginServices();
   beginTelemetry();
@@ -230,6 +260,18 @@ void loop() {
     }
   }
   const uint32_t now = millis();
+  if (restartForReset) ESP.restart();
+  if (restartForSetup && !savePending) ESP.restart();
+  if (provisioning) {
+    serviceBluetoothSetup();
+    serviceSystemLog(now);
+    if (now - lastRefresh >= 250) {
+      lastRefresh = now;
+      updateUi(false);
+    }
+    delay(5);
+    return;
+  }
   if (displayReady && autoDim && !dimmed && now - lastTouch >= DimAfterMs) {
     dimmed = true;
     setBacklight(brightness, true);

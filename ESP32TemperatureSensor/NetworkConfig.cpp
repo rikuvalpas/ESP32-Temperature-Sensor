@@ -167,27 +167,43 @@ bool readPem(const String &name, String &contents) {
   return readFile("/" + name, contents, MaxProfile);
 }
 
-Blob pack(const String &text, const NetworkConfig &profile) {
-  Blob blob = {1};
-  for (const String *value : {&text, &profile.ca, &profile.cert, &profile.key}) {
+Blob packFields(uint8_t version, std::initializer_list<const String *> fields) {
+  Blob blob = {version};
+  for (const String *value : fields) {
     if (value->length()) blob.insert(blob.end(), bytes(*value), bytes(*value) + value->length());
     blob.push_back(0);
   }
   return blob;
 }
 
-bool unpack(const Blob &blob, NetworkConfig &profile) {
-  if (blob.empty() || blob.front() != 1) return false;
-  String text;
+Blob pack(const String &text, const NetworkConfig &profile) {
+  return packFields(1, {&text, &profile.ca, &profile.cert, &profile.key});
+}
+
+bool unpackFields(const Blob &blob, std::initializer_list<String *> fields) {
   auto pos = blob.begin() + 1;
-  for (String *value : {&text, &profile.ca, &profile.cert, &profile.key}) {
+  for (String *value : fields) {
+    *value = "";
     const auto end = std::find(pos, blob.end(), 0);
     if (end == blob.end()) return false;
     const size_t length = end - pos;
     if (length && !value->concat(reinterpret_cast<const char *>(&*pos), length)) return false;
     pos = end + 1;
   }
-  return pos == blob.end() && text.length() <= MaxText && parse(profile, text) && validCredentials(profile);
+  return pos == blob.end();
+}
+
+bool unpack(const Blob &blob, NetworkConfig &profile) {
+  if (blob.empty()) return false;
+  if (blob.front() == 2) {
+    return unpackFields(blob, {&profile.ssid, &profile.password, &profile.name, &profile.timezone, &profile.ntp}) &&
+           profile.ssid.length() && profile.ssid.length() <= 32 && profile.password.length() <= 64 &&
+           profile.name.length() <= 15 && !profile.timezone.isEmpty() && !profile.ntp.isEmpty();
+  }
+  if (blob.front() != 1) return false;
+  String text;
+  return unpackFields(blob, {&text, &profile.ca, &profile.cert, &profile.key}) &&
+         text.length() <= MaxText && parse(profile, text) && validCredentials(profile);
 }
 
 bool enableEnterprise(const NetworkConfig &p) {
@@ -270,6 +286,14 @@ bool loadNetworkConfig() {
   logSystemEvent(LogLevel::Warning, "Network configuration unavailable: %s", configNotice);
   network = NetworkConfig{};
   return false;
+}
+
+bool saveBluetoothNetwork(const String &ssid, const String &password) {
+  if (ssid.isEmpty() || ssid.length() > 32 || password.length() > 64) return false;
+  const Blob profile = packFields(2, {&ssid, &password, &network.name, &network.timezone, &network.ntp});
+  Preferences storage;
+  return profile.size() <= MaxProfile && storage.begin("network", false) &&
+         storage.putBytes("profile", profile.data(), profile.size()) == profile.size();
 }
 
 bool startNetwork() {

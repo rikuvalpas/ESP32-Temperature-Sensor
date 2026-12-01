@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 185" role="img" aria-labelledby="title">
+  <title id="title">Factory reset button sequence</title>
+  <rect width="840" height="185" rx="16" fill="#edf3f8"/>
+  <g fill="#142942">
+    <rect x="24" y="26" width="240" height="98" rx="11"/>
+    <rect x="300" y="26" width="240" height="98" rx="11"/>
+    <rect x="576" y="26" width="240" height="98" rx="11"/>
+  </g>
+  <path d="M273 75h18m-6-5 6 5-6 5m264-5h18m-6-5 6 5-6 5" fill="none" stroke="#117369" stroke-width="3"/>
+  <g text-anchor="middle" font-family="sans-serif" fill="#fff" font-size="19" font-weight="bold">
+    <text x="144" y="65">Tap RESET</text><text x="420" y="65">Hold BOOT for 5 s</text><text x="696" y="65">Release to erase</text>
+  </g>
+  <g text-anchor="middle" font-family="sans-serif" fill="#b4d8f5" font-size="15">
+    <text x="144" y="94">Keep BOOT released</text><text x="420" y="94">Start at the screen prompt</text><text x="696" y="94">Wait for the release prompt</text>
+  </g>
+  <text x="420" y="157" text-anchor="middle" font-family="sans-serif" fill="#243a50" font-size="16">Releasing BOOT before the confirmation prompt cancels the erase.</text>
+</svg>
