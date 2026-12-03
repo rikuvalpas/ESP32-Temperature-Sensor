@@ -1,0 +1,4 @@
+# Copy to the root of a FAT32 microSD card as network.txt.
+ssid=YourHomeWiFi
+password=ReplaceWithYourWiFiPassword
+ip=dhcp

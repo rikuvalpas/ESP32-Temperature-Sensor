@@ -6,6 +6,8 @@ Arduino IDE firmware for the **Waveshare ESP32-C6-Touch-LCD-1.47** and the **Ada
 
 ![LVGL simulator screenshots of the readings and system settings](docs/images/screens-v1.4.png)
 
+For the non-touch Waveshare ESP32-C6-LCD-1.47 without an attached sensor, see the [temperature simulator sketch and setup guide](ESP32TemperatureSimulator/README.md).
+
 ## Documentation for v1.4.0
 
 1. [Install the sensor](docs/installation.md) for wiring, Arduino IDE setup, first boot and factory reset.
