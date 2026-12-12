@@ -154,10 +154,8 @@ void buildUi(Page page, const UiState &state, UiAction action) {
       const char *caption = destinations[i] == Page::Reset ? "Reset" : Titles[static_cast<int>(destinations[i])];
       button(root, caption, destinations[i], x, y, w, wide ? 30 : 38);
     }
-    const int x = (width - 156) / 2;
-    button(root, "Home", Page::Temperature, x, footer, 49);
-    button(root, "Next Screen", page == Page::System ? Page::System2 : Page::System,
-           x + 53, footer, 103);
+    button(root, "Next Screen", page == Page::System ? Page::System2 : Page::Temperature,
+           (width - 142) / 2, footer, 142);
   } else if (page == Page::Timezone) {
     lv_obj_t *picker = lv_dropdown_create(root);
     std::string options;

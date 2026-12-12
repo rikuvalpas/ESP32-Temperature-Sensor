@@ -14,6 +14,7 @@ Arduino_HWSPI bus(15, LcdCs, 1, 2, 3, &SPI);
 Arduino_ST7789 lcd(&bus, 22, 0, false, ScreenWidth, ScreenHeight, 34, 0, 34, 0);
 alignas(4) uint16_t pixels[ScreenHeight * 24];
 lv_display_t *display = nullptr;
+bool displayRefreshSuspended = false;
 bool landscapeMode = false;
 // Panel register sequence from the Waveshare 01_gfx_helloworld board example.
 
@@ -113,9 +114,11 @@ void lcd_reg_init(void) {
 }
 
 void flushDisplay(lv_display_t *display, const lv_area_t *area, uint8_t *buffer) {
-  lcd.draw16bitRGBBitmap(area->x1, area->y1,
-                         reinterpret_cast<uint16_t *>(buffer),
-                         lv_area_get_width(area), lv_area_get_height(area));
+  if (!displayRefreshSuspended) {
+    lcd.draw16bitRGBBitmap(area->x1, area->y1,
+                          reinterpret_cast<uint16_t *>(buffer),
+                          lv_area_get_width(area), lv_area_get_height(area));
+  }
   lv_display_flush_ready(display);
 }
 
@@ -178,9 +181,20 @@ bool beginDisplay(lv_indev_read_cb_t touchCallback) {
   return true;
 }
 
-void setBacklight(unsigned percent, bool dimmed) {
-  const unsigned duty = (255 * percent + 50) / 100;
-  ledcWrite(Backlight, dimmed ? (duty + 10) / 20 : duty);
+void setBacklight(unsigned percent) {
+  ledcWrite(Backlight, (255 * percent + 50) / 100);
+}
+
+void suspendDisplayRefresh(bool suspended) {
+  displayRefreshSuspended = suspended;
+  if (!display) return;
+  lv_timer_t *timer = lv_display_get_refr_timer(display);
+  if (suspended) {
+    if (timer) lv_timer_pause(timer);
+  } else {
+    if (timer) lv_timer_resume(timer);
+    lv_obj_invalidate(lv_display_get_screen_active(display));
+  }
 }
 
 void setDisplayLandscape(bool landscape) {

@@ -6,12 +6,12 @@
 
 - **Temperature** shows degrees Celsius. **Humidity** shows relative humidity in percent. The SHT45 is sampled every five seconds.
 - **Date & time** uses the configured time zone. After power-up, the clock shows **Waiting for NTP** until it synchronizes. Once synchronized, it keeps running through a Wi-Fi outage while the board has power.
-- Tap a reading or clock screen, or select **Next screen**. The sequence is Temperature, Humidity, Date & time, then System settings. **Home** returns to Temperature.
+- Tap a reading or clock screen, or select **Next screen**. The sequence is Temperature → Humidity → Date & time → System settings 1/2 → System settings 2/2 → Temperature.
 - A green IP address indicates an active Wi-Fi connection. Amber text shows connection or setup status. Local readings and enabled BLE broadcasts can operate without Wi-Fi.
 
 ## System settings
 
-**Next Screen** cycles between settings pages 1 and 2. **Home** returns to the readings.
+**Next Screen** opens page 2 from page 1, then returns to Temperature from page 2.
 
 ![Two-page system settings layout](images/settings-navigation.svg)
 
@@ -19,7 +19,7 @@
 
 | Setting | Controls and information |
 | --- | --- |
-| Screen Settings | **Auto dim** reduces brightness after 15 seconds of inactivity. The dimmed level is 5% of the current normal backlight setting, rounded to the nearest PWM step. The first tap wakes the display. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
+| Screen Settings | **Auto dim** switches the backlight fully off and suspends LCD redraws after 15 seconds of inactivity. The first touch wakes the display without activating a control. Measurements, networking and enabled logging continue. **Brightness** adjusts normal brightness from 10% to 100%. Turn **Landscape** on for the horizontal layout and off for portrait. |
 | Timezone Settings | Choose a display time zone such as **Athens / Helsinki**. Presets with daylight saving switch automatically. **Network profile** uses the `timezone` setting from `network.txt`, or UTC if absent. The choice saves immediately and affects the display clock only. HTTP timestamps, cloud readings and both logs stay in UTC. |
 | Data logging | Turn microSD CSV logging on or off and choose a 10–120 minute interval. Defaults to off and 60 minutes. See [microSD data logging](data-logging.md). |
 | BLE Broadcast | **Broadcast** starts or stops BTHome v2 advertisements. Temperature and humidity remain available on the screen and over HTTP. |

@@ -20,7 +20,7 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.5.1";
+constexpr const char *Version = "1.5.2";
 
 Preferences preferences;
 bool preferencesReady = false;
@@ -37,6 +37,7 @@ bool bleEnabled = true;
 bool loggingEnabled = false;
 int logMinutes = DefaultLogMinutes;
 bool dimmed = false;
+bool wakePending = false;
 bool wakeTouch = false;
 bool touched = false;
 bool savePending = false;
@@ -57,7 +58,7 @@ void touchRead(lv_indev_t *, lv_indev_data_t *data) {
     lastTouch = millis();
     if (dimmed) {
       dimmed = false;
-      setBacklight(brightness);
+      wakePending = true;
       wakeTouch = true;
     }
   }
@@ -283,6 +284,14 @@ void loop() {
       setDisplayLandscape(landscape);
       updateUi(true);
     }
+    if (wakePending) {
+      lastRefresh = millis();
+      updateUi(false);
+      suspendDisplayRefresh(false);
+      lv_refr_now(nullptr);
+      setBacklight(brightness);
+      wakePending = false;
+    }
   }
   const uint32_t now = millis();
   if (restartForReset) ESP.restart();
@@ -299,7 +308,8 @@ void loop() {
   }
   if (displayReady && autoDim && !dimmed && now - lastTouch >= DimAfterMs) {
     dimmed = true;
-    setBacklight(brightness, true);
+    setBacklight(0);
+    suspendDisplayRefresh(true);
   }
   if (savePending && now - changedAt >= 1000 && now - lastTouch >= 250) {
     bool saved = preferencesReady;
@@ -325,7 +335,7 @@ void loop() {
   serviceDataLog(now, reading);
   serviceTelemetry(now, reading);
   serviceSystemLog(millis());
-  if (displayReady && now - lastRefresh >= 250) {
+  if (displayReady && !dimmed && now - lastRefresh >= 250) {
     lastRefresh = now;
     updateUi(false);
   }

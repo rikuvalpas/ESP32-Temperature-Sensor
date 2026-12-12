@@ -11,5 +11,6 @@ void beginBoardBus();
 void beginTouch();
 bool beginDisplay(lv_indev_read_cb_t touchCallback);
 bool readTouch(lv_point_t &point);
-void setBacklight(unsigned percent, bool dimmed = false);
+void setBacklight(unsigned percent);
+void suspendDisplayRefresh(bool suspended);
 void setDisplayLandscape(bool landscape);

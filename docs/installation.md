@@ -32,7 +32,7 @@ The printable [bottom and lid](../enclosure/) are available as 3MF models. Check
 
 ## Power and heat
 
-The sketch selects an 80 MHz CPU clock before starting the LCD, Wi-Fi or BLE, and reports the actual clock on the USB serial monitor at 115200 baud. This is the lowest Arduino board-menu clock marked for Wi-Fi on this ESP32-C6 target. Automatic dimming is enabled on a fresh install. After 15 seconds of inactivity, the backlight drops to 5% of its normal level, rounded to the nearest PWM step. A saved Auto dim preference continues to apply. [Espressif ESP32-C6 power management](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32c6/api-reference/system/power_management.html)
+The sketch selects an 80 MHz CPU clock before starting the LCD, Wi-Fi or BLE, and reports the actual clock on the USB serial monitor at 115200 baud. This is the lowest Arduino board-menu clock marked for Wi-Fi on this ESP32-C6 target. Automatic dimming is enabled on a fresh install. After 15 seconds of inactivity, the backlight switches off and LCD redraws stop until the next touch. A saved Auto dim preference continues to apply. [Espressif ESP32-C6 power management](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32c6/api-reference/system/power_management.html)
 
 On the Waveshare ESP32-C6-Touch-LCD-1.47 schematic, the LCD backlight is controlled by GPIO23. The two separate indicator LEDs are wired to the power and charger circuit, with no GPIO control. Extinguishing those LEDs while the circuit is powered requires a hardware change. [Waveshare board schematic](https://files.waveshare.com/wiki/ESP32-C6-Touch-LCD-1.47/ESP32-C6-Touch-LCD-1.47-Schematic.pdf)
 

@@ -22,7 +22,7 @@
     <text x="122" y="201">Data logging</text><text x="278" y="201">BLE Broadcast</text>
     <text x="502" y="124">Cloud Upload</text><text x="658" y="124">Network Monitoring</text>
     <text x="502" y="201">Bluetooth Setup</text><text x="658" y="201">Reset</text>
-    <text x="112" y="280">Home</text><text x="266" y="280">Next Screen → Page 2</text>
-    <text x="492" y="280">Home</text><text x="646" y="280">Next Screen → Page 1</text>
+    <text x="200" y="280">Next Screen → Page 2</text>
+    <text x="580" y="280">Next Screen → Temperature</text>
   </g>
 </svg>
