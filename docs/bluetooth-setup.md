@@ -15,7 +15,7 @@ Bluetooth setup provisions a 2.4 GHz personal Wi-Fi network using DHCP. It uses 
 ## Switching networks and recovering
 
 - A valid `network.txt` on a microSD card still takes precedence. If setup asks you to remove it, power off and remove the card or move `network.txt` off the card, then restart and try again. You can keep a card inserted for logging or telemetry configuration if it has no active network profile.
-- **Cancel**, a failed connection, or the three-minute timeout leaves the previous profile available. The sensor restarts after displaying the outcome. A successful change retains the configured device name, time zone and NTP server.
+- **Cancel**, a failed connection, or the three-minute timeout leaves the previous profile available. The sensor restarts after displaying the outcome. A successful change retains the configured device name, time zone and NTP servers.
 - Ordinary services, including BTHome advertisements, pause during setup and resume on restart if enabled. Bluetooth setup works independently of the BTHome broadcast toggle.
 - For static IPv4 or Enterprise Wi-Fi, use [network.txt](network-configuration.md). Cloud tokens and certificates still use [telemetry.txt](cloud-telemetry.md).
 

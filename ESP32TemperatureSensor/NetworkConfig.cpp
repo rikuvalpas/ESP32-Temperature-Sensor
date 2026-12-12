@@ -52,6 +52,7 @@ bool parse(NetworkConfig &out, const String &text) {
     else if (field == "dns2") dns2 = value;
     else if (field == "timezone" && value.length()) out.timezone = value;
     else if (field == "ntp_server" && value.length()) out.ntp = value;
+    else if (field == "ntp_fallback_server" && value.length()) out.ntpFallback = value;
     else if (field == "wifi_auth") mode = value;
     else if (field == "eap_identity") out.identity = value;
     else if (field == "eap_username") out.username = value;
@@ -195,10 +196,15 @@ bool unpackFields(const Blob &blob, std::initializer_list<String *> fields) {
 
 bool unpack(const Blob &blob, NetworkConfig &profile) {
   if (blob.empty()) return false;
-  if (blob.front() == 2) {
-    return unpackFields(blob, {&profile.ssid, &profile.password, &profile.name, &profile.timezone, &profile.ntp}) &&
+  if (blob.front() == 2 || blob.front() == 3) {
+    const bool decoded = blob.front() == 2
+        ? unpackFields(blob, {&profile.ssid, &profile.password, &profile.name, &profile.timezone, &profile.ntp})
+        : unpackFields(blob, {&profile.ssid, &profile.password, &profile.name, &profile.timezone, &profile.ntp,
+                              &profile.ntpFallback});
+    return decoded &&
            profile.ssid.length() && profile.ssid.length() <= 32 && profile.password.length() <= 64 &&
-           profile.name.length() <= 15 && !profile.timezone.isEmpty() && !profile.ntp.isEmpty();
+           profile.name.length() <= 15 && !profile.timezone.isEmpty() &&
+           !profile.ntp.isEmpty() && !profile.ntpFallback.isEmpty();
   }
   if (blob.front() != 1) return false;
   String text;
@@ -290,7 +296,8 @@ bool loadNetworkConfig() {
 
 bool saveBluetoothNetwork(const String &ssid, const String &password) {
   if (ssid.isEmpty() || ssid.length() > 32 || password.length() > 64) return false;
-  const Blob profile = packFields(2, {&ssid, &password, &network.name, &network.timezone, &network.ntp});
+  const Blob profile = packFields(3, {&ssid, &password, &network.name, &network.timezone,
+                                      &network.ntp, &network.ntpFallback});
   Preferences storage;
   return profile.size() <= MaxProfile && storage.begin("network", false) &&
          storage.putBytes("profile", profile.data(), profile.size()) == profile.size();

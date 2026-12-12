@@ -15,7 +15,8 @@ ip=dhcp
 # POSIX time zone for Athens, including daylight saving time.
 # Use UTC0 for UTC.
 timezone=EET-2EEST,M3.5.0/3,M10.5.0/4
-ntp_server=pool.ntp.org
+ntp_server=time.cloudflare.com
+ntp_fallback_server=time.google.com
 
 # Authentication defaults to personal (including open networks).
 # wifi_auth=personal

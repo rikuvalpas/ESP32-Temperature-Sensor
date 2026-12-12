@@ -8,7 +8,8 @@ enum class WifiAuth { Personal, Peap, Ttls, Tls };
 struct NetworkConfig {
   String ssid, password, name, identity, username, domain;
   String timezone = "UTC0";
-  String ntp = "pool.ntp.org";
+  String ntp = "time.cloudflare.com";
+  String ntpFallback = "time.google.com";
   String caFile, certFile, keyFile;
   String ca, cert, key;
   WifiAuth auth = WifiAuth::Personal;

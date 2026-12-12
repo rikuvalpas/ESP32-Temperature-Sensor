@@ -19,7 +19,7 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.4.0";
+constexpr const char *Version = "1.5.0";
 
 Preferences preferences;
 bool preferencesReady = false;

@@ -137,7 +137,7 @@ void serviceConnections() {
       logSystemEvent(LogLevel::Info, "Wi-Fi connected using %s", network.ip == IPAddress() ? "DHCP" : "static IPv4");
       Serial.print("HTTP address: ");
       Serial.println(WiFi.localIP());
-      configTzTime(network.timezone.c_str(), network.ntp.c_str());
+      configTzTime(network.timezone.c_str(), network.ntp.c_str(), network.ntpFallback.c_str());
     }
     if (!clockSynced && time(nullptr) >= 1704067200) {
       clockSynced = true;

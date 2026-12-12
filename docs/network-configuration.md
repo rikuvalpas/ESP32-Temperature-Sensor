@@ -42,7 +42,8 @@ gateway=192.168.1.1
 dns1=192.168.1.1
 dns2=1.1.1.1
 timezone=EET-2EEST,M3.5.0/3,M10.5.0/4
-ntp_server=pool.ntp.org
+ntp_server=time.cloudflare.com
+ntp_fallback_server=time.google.com
 ```
 
 ## Enterprise PEAP example
@@ -94,7 +95,8 @@ Use one case-sensitive `key=value` pair per line, in plain text with LF or CRLF 
 | `dns1` | Static IPv4 | Nonzero dotted-decimal primary resolver IPv4 address. |
 | `dns2` | No | Optional dotted-decimal secondary resolver IPv4 address for static mode. |
 | `timezone` | No | Nonempty POSIX TZ rule. Defaults to `UTC0`. Athens example `EET-2EEST,M3.5.0/3,M10.5.0/4`. HTTP timestamps use UTC. |
-| `ntp_server` | No | Nonempty NTP hostname or address. Defaults to `pool.ntp.org`. Requires UDP port 123 access. |
+| `ntp_server` | No | Nonempty NTP hostname or address. Defaults to `time.cloudflare.com`. Requires UDP port 123 access. |
+| `ntp_fallback_server` | No | Nonempty fallback NTP hostname or address. Defaults to `time.google.com`. Also requires UDP port 123 access. |
 
 In DHCP mode, omit or leave blank `subnet`, `gateway`, `dns1` and `dns2`. The network supplies these fields. Use a DHCP reservation if the polling address needs to remain stable. DHCP and static IPv4 work with either authentication type.
 
@@ -119,6 +121,9 @@ Filenames can contain up to 64 letters, digits, dots, hyphens and underscores. U
 At startup a valid card profile takes precedence and replaces a different saved onboard profile. The firmware copies the configuration and its referenced certificates and key as one profile. With no valid profile on the card, it uses the last saved valid profile. The monitor displays a warning for a rejected card profile or a failed onboard save. **Profile not saved** means the card profile is active for this boot. Keep the card available until a cardless restart succeeds.
 
 A profile can pass validation and still fail to join a network, for example if the password is wrong. Correct it on the card and restart. Reinsert a card containing the previous settings to roll back. Removing the card alone keeps the most recently saved profile.
+
+Saved primary NTP values are preserved on upgrade, including ones saved by Bluetooth setup. To switch an existing profile to the new defaults, set both NTP fields to the values in the example above, import the updated card profile at startup, and verify that Date & time synchronizes.
+
 
 ## Check the result
 

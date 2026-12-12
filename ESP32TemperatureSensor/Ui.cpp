@@ -127,11 +127,16 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     lv_obj_add_event_cb(root, navigate, LV_EVENT_CLICKED,
                         reinterpret_cast<void *>(static_cast<intptr_t>(next)));
     if (!wide) label(root, state.device, 8, 67, width - 16, Muted, true);
-    value = label(root, "", 8, wide ? 53 : 118, width - 16, Accent, true);
+    const bool sensorReading = page != Page::Clock;
+    value = label(root, "", 8, wide ? 51 : 118, width - 16, Accent, true);
 #if LV_FONT_MONTSERRAT_28
     lv_obj_set_style_text_font(value, &lv_font_montserrat_28, 0);
 #endif
-    detail = label(root, "", 8, wide ? 88 : 165, width - 16, Muted, true);
+#if LV_FONT_MONTSERRAT_44
+    if (sensorReading) lv_obj_set_style_text_font(value, &lv_font_montserrat_44, 0);
+#endif
+    const int detailY = sensorReading ? (wide ? 104 : 177) : (wide ? 88 : 165);
+    detail = label(root, "", 8, detailY, width - 16, Muted, true);
     button(root, "Next screen", next, (width - 142) / 2, footer, 142);
   } else if (page == Page::System) {
     const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging,
