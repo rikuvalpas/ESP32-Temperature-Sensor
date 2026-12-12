@@ -160,7 +160,7 @@ void uploadTask(void *) {
   uint32_t backoff = 5000;
   while (true) {
     if (xQueuePeek(pending, &payload, pdMS_TO_TICKS(1000)) != pdTRUE) continue;
-    if (WiFi.status() != WL_CONNECTED || !validClock(time(nullptr))) {
+    if (!wifiServicesEnabled() || WiFi.status() != WL_CONNECTED || !validClock(time(nullptr))) {
       uploadState = UploadState::Unavailable;
       vTaskDelay(pdMS_TO_TICKS(2000));
       continue;
@@ -261,7 +261,7 @@ void beginTelemetry() {
 }
 
 void serviceTelemetry(uint32_t now, const Reading &reading) {
-  if (!pending) return;
+  if (!pending || !wifiServicesEnabled()) return;
 
   static bool failed = false;
   const UploadState state = uploadState.load();
@@ -305,6 +305,6 @@ void telemetryStatus(char *buffer, unsigned size) {
   if (pending && state == UploadState::Waiting &&
       (WiFi.status() != WL_CONNECTED || !validClock(time(nullptr)))) state = UploadState::Unavailable;
   snprintf(buffer, size, "%s\nProfile: %s\n%s%sInterval: %u min\nLast success UTC:\n%s\nPending: %u  Dropped: %u",
-           stateName(state), source, notice, notice[0] ? "\n" : "", profile.minutes, last,
+           wifiServicesEnabled() || !profile.enabled ? stateName(state) : "Paused (Wi-Fi off)", source, notice, notice[0] ? "\n" : "", profile.minutes, last,
            pending ? unsigned(uxQueueMessagesWaiting(pending)) : 0, dropped.load());
 }

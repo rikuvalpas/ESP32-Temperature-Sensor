@@ -90,10 +90,10 @@ void toggle(lv_obj_t *parent, int x, int y, bool on, Action action) {
                       reinterpret_cast<void *>(static_cast<intptr_t>(action)));
 }
 
-lv_obj_t *monitor(lv_obj_t *root, int width, int height) {
+lv_obj_t *monitor(lv_obj_t *root, int width, int height, int top = 51) {
   lv_obj_t *panel = lv_obj_create(root);
-  lv_obj_set_pos(panel, 10, 51);
-  lv_obj_set_size(panel, width - 20, height - 103);
+  lv_obj_set_pos(panel, 10, top);
+  lv_obj_set_size(panel, width - 20, height - top - 52);
   lv_obj_set_style_bg_color(panel, lv_color_hex(0x1b2c42), 0);
   lv_obj_set_style_border_width(panel, 0, 0);
   lv_obj_set_style_pad_all(panel, 7, 0);
@@ -165,13 +165,16 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     }
     lv_dropdown_set_options(picker, options.c_str());
     lv_dropdown_set_selected(picker, state.timezone);
-    lv_obj_set_size(picker, wide ? 222 : 156, 34);
-    lv_obj_align(picker, LV_ALIGN_TOP_MID, 0, wide ? 51 : 84);
+    lv_obj_set_size(picker, wide ? 164 : 156, 34);
+    lv_obj_set_pos(picker, wide ? 10 : 8, wide ? 51 : 84);
     lv_obj_set_style_max_height(lv_dropdown_get_list(picker), wide ? 79 : 177, 0);
     lv_obj_add_event_cb(picker, [](lv_event_t *event) {
       dispatch(Action::Timezone, lv_dropdown_get_selected(lv_event_get_target_obj(event)));
     }, LV_EVENT_VALUE_CHANGED, nullptr);
-    timezoneLabel = label(root, "", 8, wide ? 94 : 145, width - 16, Muted, true);
+    timezoneLabel = label(root, "", 8, wide ? 91 : 129, wide ? 168 : width - 16, Muted, true);
+    label(root, "Sync time at startup", wide ? 182 : 12, wide ? 52 : 176,
+          wide ? 128 : width - 24, Foreground, wide);
+    toggle(root, wide ? 224 : 64, wide ? 89 : 203, state.syncAtBoot, Action::StartupSync);
     button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
   } else if (page == Page::BluetoothSetup) {
     bluetoothLabel = label(root, "", 8, wide ? 49 : 104, width - 16, Foreground, true);
@@ -208,9 +211,12 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     } else if (page == Page::Ble) {
       label(root, wide ? "Broadcast readings" : "Broadcast", 12, wide ? 63 : 87, 175, Foreground);
       toggle(root, wide ? 252 : 113, wide ? 59 : 83, state.ble, Action::Ble);
-      label(root, "BTHome v2", 12, wide ? 94 : 140, width - 24, Muted, true);
+      label(root, state.blePaused ? "Paused after crash" : "BTHome v2",
+            12, wide ? 94 : 140, width - 24, Muted, true);
     } else if (page == Page::Network) {
-      networkLabel = monitor(root, width, height);
+      label(root, "Wi-Fi", 12, 55, 84, Foreground);
+      toggle(root, width - 58, 50, state.wifi, Action::Wifi);
+      networkLabel = monitor(root, width, height, 79);
     } else if (page == Page::Telemetry) {
       telemetryLabel = monitor(root, width, height);
     } else {

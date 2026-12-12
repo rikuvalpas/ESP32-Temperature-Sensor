@@ -305,7 +305,7 @@ bool saveBluetoothNetwork(const String &ssid, const String &password) {
 
 bool startNetwork() {
   WiFi.persistent(false);
-  if (!WiFi.mode(WIFI_STA)) return false;
+  if (!WiFi.STA.begin(false)) return false;
   WiFi.setAutoReconnect(true);
   if (network.ip != IPAddress() &&
       !WiFi.config(network.ip, network.gateway, network.subnet, network.dns1, network.dns2)) return false;

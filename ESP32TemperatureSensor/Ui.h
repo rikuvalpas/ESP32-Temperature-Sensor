@@ -4,7 +4,7 @@
 #include "DataLog.h"
 
 enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging, Telemetry, BluetoothSetup, Reset, System2, Timezone };
-enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval, StartBluetooth, CancelBluetooth, FactoryReset, Timezone };
+enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval, StartBluetooth, CancelBluetooth, FactoryReset, Timezone, Wifi, StartupSync };
 
 struct UiState {
   const char *indicator = "";
@@ -21,6 +21,9 @@ struct UiState {
   bool dim = true;
   bool landscape = false;
   bool ble = true;
+  bool blePaused = false;
+  bool wifi = true;
+  bool syncAtBoot = false;
   bool logging = false;
   int brightness = 75;
   int logMinutes = DefaultLogMinutes;

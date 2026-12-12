@@ -20,7 +20,7 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.5.2";
+constexpr const char *Version = "1.6.0";
 
 Preferences preferences;
 bool preferencesReady = false;
@@ -34,6 +34,11 @@ const char *resetStatus = "Erase onboard settings\nand data?\nFirmware and micro
 bool autoDim = true;
 bool landscape = false;
 bool bleEnabled = true;
+bool blePausedAfterPanic = false;
+bool wifiEnabled = true;
+bool syncAtBoot = false;
+bool wifiChangePending = false;
+bool telemetryStarted = false;
 bool loggingEnabled = false;
 int logMinutes = DefaultLogMinutes;
 bool dimmed = false;
@@ -81,6 +86,8 @@ const char *authLabel() {
 
 String monitorText(bool online) {
   String summary = String("Link: ") + (online ? "Connected" : networkStatus) + "\nProfile: " + configSource;
+  summary += String("\nStartup sync: ") + startupSyncStatus();
+  summary += "\nCPU: " + String(getCpuFrequencyMhz()) + " MHz";
   if (configNotice[0]) summary += String("\n") + configNotice;
   if (network.ssid.isEmpty()) return summary;
   summary += "\nSSID: " + network.ssid;
@@ -118,8 +125,23 @@ void handleAction(Action action, int newValue) {
       wakeTouch = touched;
       break;
     case Action::Ble:
+      if (blePausedAfterPanic) rebuild = true;
+      blePausedAfterPanic = false;
       setBleEnabled(bleEnabled = newValue);
       break;
+    case Action::Wifi:
+      wifiEnabled = newValue;
+      wifiChangePending = true;
+      if (!preferencesReady || !preferences.putBool("wifi-enabled", wifiEnabled)) {
+        logSystemEvent(LogLevel::Warning, "Could not save Wi-Fi setting");
+      }
+      return;
+    case Action::StartupSync:
+      syncAtBoot = newValue;
+      if (!preferencesReady || !preferences.putBool("sync-at-boot", syncAtBoot)) {
+        logSystemEvent(LogLevel::Warning, "Could not save startup time sync setting");
+      }
+      return;
     case Action::Logging:
       loggingEnabled = newValue;
       configureDataLog(loggingEnabled, logMinutes);
@@ -166,7 +188,7 @@ void updateUi(bool full) {
   state.timezone = timezoneSelection;
   state.timezoneStatus = timezoneStatus;
   const IPAddress ip = WiFi.localIP();
-  state.online = !provisioning && WiFi.status() == WL_CONNECTED && ip != IPAddress();
+  state.online = !provisioning && wifiServicesEnabled() && WiFi.status() == WL_CONNECTED && ip != IPAddress();
   const String indicator = state.online ? String(LV_SYMBOL_WIFI " ") + ip.toString() :
                            String(provisioning ? "Setup mode" : networkStatus);
   state.indicator = indicator.c_str();
@@ -174,7 +196,10 @@ void updateUi(bool full) {
   state.dim = autoDim;
   state.landscape = landscape;
   state.brightness = brightness;
-  state.ble = bleEnabled;
+  state.ble = bleEnabled && !blePausedAfterPanic;
+  state.blePaused = blePausedAfterPanic;
+  state.wifi = wifiEnabled;
+  state.syncAtBoot = syncAtBoot;
   state.logging = loggingEnabled;
   state.logMinutes = logMinutes;
   state.logStatus = dataLogStatus();
@@ -203,7 +228,8 @@ void updateUi(bool full) {
       state.detail = date;
     } else {
       state.value = "--:--:--";
-      state.detail = "Waiting for NTP";
+      state.detail = wifiEnabled || startupSyncInProgress() ?
+                     "Waiting for NTP" : "Clock not synchronized";
     }
   }
   const String summary = currentPage == Page::Network ? monitorText(state.online) : String();
@@ -225,6 +251,11 @@ void setup() {
   Serial.begin(115200);
   Serial.printf("ESP32 Temperature Sensor %s\n", Version);
   const esp_reset_reason_t reason = esp_reset_reason();
+  blePausedAfterPanic = pauseBleAfterPanic(reason == ESP_RST_PANIC);
+  if (blePausedAfterPanic) {
+    Serial.println("BLE broadcast paused after panic; re-enable in BLE Broadcast settings");
+    logSystemEvent(LogLevel::Warning, "BLE broadcast paused after panic");
+  }
   logSystemEvent(reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT ||
                          reason == ESP_RST_TASK_WDT || reason == ESP_RST_WDT ||
                          reason == ESP_RST_BROWNOUT ? LogLevel::Warning : LogLevel::Info,
@@ -244,6 +275,8 @@ void setup() {
     autoDim = preferences.getBool("auto-dim", true);
     landscape = preferences.getBool("landscape", false);
     bleEnabled = preferences.getBool("ble", true);
+    wifiEnabled = preferences.getBool("wifi-enabled", true);
+    syncAtBoot = preferences.getBool("sync-at-boot", false);
     loggingEnabled = preferences.getBool("logging", false);
     logMinutes = constrain(int(preferences.getUChar("log-minutes", DefaultLogMinutes)),
                            MinimumLogMinutes, MaximumLogMinutes);
@@ -268,9 +301,8 @@ void setup() {
     logSystemEvent(LogLevel::Error, "LCD initialization failed");
   }
   if (provisioning) return;
-  setBleEnabled(bleEnabled);
-  beginServices();
-  beginTelemetry();
+  setBleEnabled(bleEnabled && !blePausedAfterPanic);
+  beginServices(wifiEnabled, syncAtBoot);
   sampleSensor();
   lastSample = lastTouch = millis();
 }
@@ -331,7 +363,16 @@ void loop() {
     lastSample = now;
     sampleSensor();
   }
+  if (wifiChangePending) {
+    wifiChangePending = false;
+    setWifiEnabled(wifiEnabled);
+    logSystemEvent(LogLevel::Info, "Wi-Fi switched %s in settings", wifiEnabled ? "on" : "off");
+  }
   serviceConnections();
+  if (!telemetryStarted && wifiServicesEnabled()) {
+    telemetryStarted = true;
+    beginTelemetry();
+  }
   serviceDataLog(now, reading);
   serviceTelemetry(now, reading);
   serviceSystemLog(millis());
