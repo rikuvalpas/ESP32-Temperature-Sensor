@@ -1,33 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1316 224" role="img" aria-labelledby="title">
-  <title id="title">System settings navigation</title>
-  <rect width="1316" height="224" rx="14" fill="#edf3f8"/>
-  <g fill="none" stroke="#64829c" stroke-width="3">
-    <path d="M658 76v35M118 132v-21h1080v21M334 111v21M550 111v21M766 111v21M982 111v21"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 350" role="img" aria-labelledby="title">
+  <title id="title">Two-page system settings layout</title>
+  <rect width="780" height="350" rx="16" fill="#edf3f8"/>
   <g fill="#142942">
-    <rect x="546" y="25" width="224" height="51" rx="8"/>
-    <rect x="16" y="132" width="204" height="62" rx="8"/>
-    <rect x="232" y="132" width="204" height="62" rx="8"/>
-    <rect x="448" y="132" width="204" height="62" rx="8"/>
-    <rect x="664" y="132" width="204" height="62" rx="8"/>
-    <rect x="880" y="132" width="204" height="62" rx="8"/>
-    <rect x="1096" y="132" width="204" height="62" rx="8"/>
+    <rect x="28" y="24" width="344" height="302" rx="14"/>
+    <rect x="408" y="24" width="344" height="302" rx="14"/>
   </g>
-  <g text-anchor="middle" font-family="sans-serif" fill="#fff" font-size="17">
-    <text x="658" y="57">System settings</text>
-    <text x="118" y="156">Screen settings</text>
-    <text x="334" y="156">BLE settings</text>
-    <text x="550" y="156">Network monitor</text>
-    <text x="766" y="156">Data logging</text>
-    <text x="982" y="156">Cloud upload</text>
-    <text x="1198" y="156">Bluetooth setup</text>
+  <g fill="#235279">
+    <rect x="50" y="87" width="144" height="64" rx="8"/>
+    <rect x="206" y="87" width="144" height="64" rx="8"/>
+    <rect x="50" y="164" width="144" height="64" rx="8"/>
+    <rect x="206" y="164" width="144" height="64" rx="8"/>
+    <rect x="430" y="87" width="144" height="64" rx="8"/>
+    <rect x="586" y="87" width="144" height="64" rx="8"/>
+    <rect x="430" y="164" width="144" height="64" rx="8"/>
+    <rect x="586" y="164" width="144" height="64" rx="8"/>
   </g>
-  <g text-anchor="middle" font-family="sans-serif" fill="#b4d8f5" font-size="13">
-    <text x="118" y="177">Dimming · Brightness · Orientation</text>
-    <text x="334" y="177">Broadcast on or off</text>
-    <text x="550" y="177">Profile source · Link · IP settings</text>
-    <text x="766" y="177">Log to microSD · Interval</text>
-    <text x="982" y="177">Upload status · Queue</text>
-    <text x="1198" y="177">Personal Wi-Fi · DHCP</text>
+  <g text-anchor="middle" font-family="sans-serif" fill="#fff" font-size="14">
+    <text x="200" y="61" font-size="22">System settings 1/2</text>
+    <text x="580" y="61" font-size="22">System settings 2/2</text>
+    <text x="122" y="124">Screen Settings</text><text x="278" y="124">Timezone Settings</text>
+    <text x="122" y="201">Data logging</text><text x="278" y="201">BLE Broadcast</text>
+    <text x="502" y="124">Cloud Upload</text><text x="658" y="124">Network Monitoring</text>
+    <text x="502" y="201">Bluetooth Setup</text><text x="658" y="201">Reset</text>
+    <text x="112" y="280">Home</text><text x="266" y="280">Next Screen → Page 2</text>
+    <text x="492" y="280">Home</text><text x="646" y="280">Next Screen → Page 1</text>
   </g>
 </svg>

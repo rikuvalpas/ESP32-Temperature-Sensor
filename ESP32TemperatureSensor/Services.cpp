@@ -1,6 +1,7 @@
 #include "Services.h"
 #include "NetworkConfig.h"
 #include "SystemLog.h"
+#include "TimeZones.h"
 
 #include <Adafruit_SHT4x.h>
 #include <BLEDevice.h>
@@ -10,6 +11,18 @@
 #include <time.h>
 
 Reading reading;
+namespace {
+const char *displayTimezoneRule = nullptr;
+}
+
+bool setDisplayTimezone(int selection) {
+  if (selection < 0 || selection >= TimeZoneCount) return false;
+  const char *rule = TimeZones[selection].rule;
+  if (setenv("TZ", rule ? rule : network.timezone.c_str(), 1) != 0) return false;
+  tzset();
+  displayTimezoneRule = rule;
+  return true;
+}
 String deviceName;
 String deviceId;
 const char *networkStatus = "Wi-Fi not configured";
@@ -137,7 +150,8 @@ void serviceConnections() {
       logSystemEvent(LogLevel::Info, "Wi-Fi connected using %s", network.ip == IPAddress() ? "DHCP" : "static IPv4");
       Serial.print("HTTP address: ");
       Serial.println(WiFi.localIP());
-      configTzTime(network.timezone.c_str(), network.ntp.c_str(), network.ntpFallback.c_str());
+      configTzTime(displayTimezoneRule ? displayTimezoneRule : network.timezone.c_str(),
+                   network.ntp.c_str(), network.ntpFallback.c_str());
     }
     if (!clockSynced && time(nullptr) >= 1704067200) {
       clockSynced = true;

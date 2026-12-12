@@ -4,7 +4,7 @@
 
 1. Format a microSD card as FAT16 or FAT32. Copy [network.example.txt](../network.example.txt) to its root as `network.txt`.
 2. Enter your network settings. For Enterprise Wi-Fi, copy the required PEM files to the same directory.
-3. Insert the card and restart. Check **System settings → Network monitor** for the profile source and link status.
+3. Insert the card and restart. Check **System settings page 2 → Network Monitoring** for the profile source and link status.
 4. After import, power off and remove the card. Restart and confirm that the profile source is **Onboard**.
 
 ## Ready-to-copy profiles

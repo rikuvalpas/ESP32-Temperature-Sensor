@@ -3,8 +3,8 @@
 #include <lvgl.h>
 #include "DataLog.h"
 
-enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging, Telemetry, BluetoothSetup, Reset };
-enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval, StartBluetooth, CancelBluetooth, FactoryReset };
+enum class Page { Temperature, Humidity, Clock, System, Screen, Ble, Network, Logging, Telemetry, BluetoothSetup, Reset, System2, Timezone };
+enum class Action { Navigate, Dim, Brightness, Landscape, Ble, Logging, LogInterval, StartBluetooth, CancelBluetooth, FactoryReset, Timezone };
 
 struct UiState {
   const char *indicator = "";
@@ -24,6 +24,8 @@ struct UiState {
   bool logging = false;
   int brightness = 75;
   int logMinutes = DefaultLogMinutes;
+  int timezone = 0;
+  const char *timezoneStatus = "";
 };
 
 using UiAction = void (*)(Action, int);

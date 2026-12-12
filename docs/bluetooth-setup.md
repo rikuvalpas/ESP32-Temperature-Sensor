@@ -5,10 +5,10 @@ Bluetooth setup provisions a 2.4 GHz personal Wi-Fi network using DHCP. It uses 
 ## Connect the sensor
 
 1. Install **ESP BLE Provisioning** on your iPhone, enable Bluetooth, and grant the app Bluetooth access.
-2. On the sensor, tap through the reading screens to **System settings → Bluetooth setup** and select **Start setup**. The sensor restarts into setup mode and displays a name like `PROV_89ABCD` and a temporary, case-sensitive setup code.
+2. On the sensor, tap through the reading screens to **System settings page 2 → Bluetooth Setup** and select **Start setup**. The sensor restarts into setup mode and displays a name like `PROV_89ABCD` and a temporary, case-sensitive setup code.
 3. In the app, select **Provision New Device**, then **I don't have a QR code**. Use the `PROV_` prefix and select the name shown on the sensor. Keep encrypted communication enabled. When the app asks for proof of possession, enter the code from the display.
 4. Select your Wi-Fi network, enter its password, and submit. Wait for **Wi-Fi saved. Restarting** on the sensor. It stores the new profile only after the connection gets an IPv4 address and the onboard write succeeds.
-5. After restart, check that the display shows a green IP address. **System settings → Network monitor** should show **Onboard** and **DHCP**.
+5. After restart, check that the display shows a green IP address. **System settings page 2 → Network Monitoring** should show **Onboard** and **DHCP**.
 
 ![LVGL simulator showing the temporary Bluetooth name and setup code](images/bluetooth-setup.png)
 

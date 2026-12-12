@@ -6,6 +6,7 @@
 #include "Services.h"
 #include "SystemLog.h"
 #include "Telemetry.h"
+#include "TimeZones.h"
 #include "Ui.h"
 
 #include <Preferences.h>
@@ -19,10 +20,12 @@ constexpr uint32_t DimAfterMs = 15000;
 constexpr uint32_t SampleEveryMs = 5000;
 constexpr uint32_t CpuFrequencyMhz = 80;
 constexpr int MinimumBrightness = 10;
-constexpr const char *Version = "1.5.0";
+constexpr const char *Version = "1.5.1";
 
 Preferences preferences;
 bool preferencesReady = false;
+int timezoneSelection = 0;
+const char *timezoneStatus = "Choose the display time zone";
 bool displayReady = false;
 bool provisioning = false;
 bool restartForSetup = false;
@@ -137,6 +140,21 @@ void handleAction(Action action, int newValue) {
         logSystemEvent(LogLevel::Error, "Factory reset request could not be saved");
       }
       return;
+    case Action::Timezone:
+      if (!setDisplayTimezone(newValue)) {
+        timezoneStatus = "Could not apply time zone";
+        rebuild = true;
+        return;
+      }
+      timezoneSelection = newValue;
+      if (preferencesReady && preferences.putUChar("time-zone", timezoneSelection)) {
+        timezoneStatus = "Time zone saved";
+        logSystemEvent(LogLevel::Info, "Display time zone set to %s", TimeZones[timezoneSelection].label);
+      } else {
+        timezoneStatus = "Applied for this boot";
+        logSystemEvent(LogLevel::Warning, "Display time zone could not be saved");
+      }
+      return;
   }
   changedAt = millis();
   savePending = true;
@@ -144,6 +162,8 @@ void handleAction(Action action, int newValue) {
 
 void updateUi(bool full) {
   UiState state;
+  state.timezone = timezoneSelection;
+  state.timezoneStatus = timezoneStatus;
   const IPAddress ip = WiFi.localIP();
   state.online = !provisioning && WiFi.status() == WL_CONNECTED && ip != IPAddress();
   const String indicator = state.online ? String(LV_SYMBOL_WIFI " ") + ip.toString() :
@@ -226,7 +246,12 @@ void setup() {
     loggingEnabled = preferences.getBool("logging", false);
     logMinutes = constrain(int(preferences.getUChar("log-minutes", DefaultLogMinutes)),
                            MinimumLogMinutes, MaximumLogMinutes);
+    const int savedTimezone = preferences.getUChar("time-zone", 0);
+    if (savedTimezone < TimeZoneCount) timezoneSelection = savedTimezone;
   } else logSystemEvent(LogLevel::Error, "Settings storage unavailable");
+  if (!setDisplayTimezone(timezoneSelection)) {
+    logSystemEvent(LogLevel::Warning, "Display time zone could not be applied at startup");
+  }
   configureDataLog(loggingEnabled, logMinutes);
   if (displayReady) {
     provisioning = consumeBluetoothSetupRequest();

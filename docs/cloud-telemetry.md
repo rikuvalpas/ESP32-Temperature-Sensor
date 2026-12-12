@@ -10,7 +10,7 @@ The receiver must expose an ingestion endpoint that accepts the request below. T
 
 1. Find the device ID in the sensor's local `/reading` response. Register it with the receiver and generate a unique token. Run `openssl rand -hex 32` to generate 32 random bytes encoded as 64 lowercase hexadecimal characters.
 2. Copy [telemetry.example.txt](../telemetry.example.txt) to the microSD root as `telemetry.txt`. Enter the HTTPS endpoint and the generated token. Copy the receiver's trusted CA certificate in PEM format to the same directory and set `ca_file` to its filename.
-3. Power the sensor off, insert the card, and restart it. Open **System settings → Cloud upload** and look for **Upload OK** and a last success time.
+3. Power the sensor off, insert the card, and restart it. Open **System settings page 2 → Cloud Upload** and look for **Upload OK** and a last success time.
 4. You can remove the card after a successful profile save. Power off first. On the next boot the page should show **Profile: Onboard**.
 
 | Key | Format |

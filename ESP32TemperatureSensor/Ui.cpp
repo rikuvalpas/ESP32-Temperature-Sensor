@@ -1,8 +1,10 @@
 #include "Ui.h"
+#include "TimeZones.h"
 
 #include <cstdio>
 #include <cstring>
 #include <cstdint>
+#include <string>
 
 namespace {
 constexpr uint32_t Background = 0x101b2b;
@@ -11,9 +13,10 @@ constexpr uint32_t Accent = 0x91c8ff;
 constexpr uint32_t Foreground = 0xffffff;
 constexpr uint32_t Connected = 0x67e8ad;
 constexpr uint32_t Offline = 0xfcc779;
-constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings",
-                                  "Screen settings", "BLE settings", "Network monitor", "Data logging",
-                                  "Cloud upload", "Bluetooth setup", "Factory reset"};
+constexpr const char *Titles[] = {"Temperature", "Humidity", "Date & time", "System settings 1/2",
+                                  "Screen Settings", "BLE Broadcast", "Network Monitoring", "Data logging",
+                                  "Cloud Upload", "Bluetooth Setup", "Factory reset",
+                                  "System settings 2/2", "Timezone Settings"};
 
 lv_obj_t *indicator;
 lv_obj_t *value;
@@ -23,6 +26,7 @@ lv_obj_t *networkLabel;
 lv_obj_t *telemetryLabel;
 lv_obj_t *bluetoothLabel;
 lv_obj_t *resetLabel;
+lv_obj_t *timezoneLabel;
 lv_obj_t *logIntervalLabel;
 lv_obj_t *logStatusLabel;
 UiAction dispatch;
@@ -118,6 +122,7 @@ void buildUi(Page page, const UiState &state, UiAction action) {
   telemetryLabel = nullptr;
   bluetoothLabel = nullptr;
   resetLabel = nullptr;
+  timezoneLabel = nullptr;
   logIntervalLabel = logStatusLabel = nullptr;
   label(root, Titles[static_cast<int>(page)], 8, 30, width - 16, Foreground, true);
 
@@ -138,24 +143,45 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     const int detailY = sensorReading ? (wide ? 104 : 177) : (wide ? 88 : 165);
     detail = label(root, "", 8, detailY, width - 16, Muted, true);
     button(root, "Next screen", next, (width - 142) / 2, footer, 142);
-  } else if (page == Page::System) {
-    const Page destinations[] = {Page::Screen, Page::Ble, Page::Network, Page::Logging,
-                                 Page::Telemetry, Page::BluetoothSetup};
-    for (int i = 0; i < 6; ++i) {
+  } else if (page == Page::System || page == Page::System2) {
+    const Page first[] = {Page::Screen, Page::Timezone, Page::Logging, Page::Ble};
+    const Page second[] = {Page::Telemetry, Page::Network, Page::BluetoothSetup, Page::Reset};
+    const Page *destinations = page == Page::System ? first : second;
+    for (int i = 0; i < 4; ++i) {
       const int w = wide ? 144 : width - 24;
       const int x = wide ? 10 + (i % 2) * 156 : (width - w) / 2;
-      const int y = wide ? 51 + (i / 2) * 26 : 53 + i * 36;
-      button(root, Titles[static_cast<int>(destinations[i])], destinations[i], x, y, w, wide ? 23 : 32);
+      const int y = wide ? 51 + (i / 2) * 36 : 59 + i * 49;
+      const char *caption = destinations[i] == Page::Reset ? "Reset" : Titles[static_cast<int>(destinations[i])];
+      button(root, caption, destinations[i], x, y, w, wide ? 30 : 38);
     }
-    button(root, "Readings", Page::Temperature, (width - 152) / 2, footer, 74);
-    button(root, "Reset", Page::Reset, (width - 152) / 2 + 78, footer, 74);
+    const int x = (width - 156) / 2;
+    button(root, "Home", Page::Temperature, x, footer, 49);
+    button(root, "Next Screen", page == Page::System ? Page::System2 : Page::System,
+           x + 53, footer, 103);
+  } else if (page == Page::Timezone) {
+    lv_obj_t *picker = lv_dropdown_create(root);
+    std::string options;
+    for (const auto &zone : TimeZones) {
+      if (!options.empty()) options += '\n';
+      options += zone.label;
+    }
+    lv_dropdown_set_options(picker, options.c_str());
+    lv_dropdown_set_selected(picker, state.timezone);
+    lv_obj_set_size(picker, wide ? 222 : 156, 34);
+    lv_obj_align(picker, LV_ALIGN_TOP_MID, 0, wide ? 51 : 84);
+    lv_obj_set_style_max_height(lv_dropdown_get_list(picker), wide ? 79 : 177, 0);
+    lv_obj_add_event_cb(picker, [](lv_event_t *event) {
+      dispatch(Action::Timezone, lv_dropdown_get_selected(lv_event_get_target_obj(event)));
+    }, LV_EVENT_VALUE_CHANGED, nullptr);
+    timezoneLabel = label(root, "", 8, wide ? 94 : 145, width - 16, Muted, true);
+    button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
   } else if (page == Page::BluetoothSetup) {
     bluetoothLabel = label(root, "", 8, wide ? 49 : 104, width - 16, Foreground, true);
     if (state.provisioning) {
       actionButton(root, "Cancel", Action::CancelBluetooth, (width - 142) / 2, footer, 142);
     } else {
       actionButton(root, "Start setup", Action::StartBluetooth, (width - 142) / 2, footer - 38, 142);
-      button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
+      button(root, "Back", Page::System2, (width - 142) / 2, footer, 142);
     }
   } else if (page == Page::Reset) {
     resetLabel = label(root, "", 8, wide ? 50 : 86, width - 16, Offline, true);
@@ -164,9 +190,10 @@ void buildUi(Page page, const UiState &state, UiAction action) {
     const int cancelWidth = wide ? 88 : 57;
     const int x = (width - eraseWidth - cancelWidth - gap) / 2;
     actionButton(root, "Erase flash", Action::FactoryReset, x, footer, eraseWidth);
-    button(root, "Cancel", Page::System, x + eraseWidth + gap, footer, cancelWidth);
+    button(root, "Cancel", Page::System2, x + eraseWidth + gap, footer, cancelWidth);
   } else {
-    button(root, "Back", Page::System, (width - 142) / 2, footer, 142);
+    const Page parent = page == Page::Network || page == Page::Telemetry ? Page::System2 : Page::System;
+    button(root, "Back", parent, (width - 142) / 2, footer, 142);
     if (page == Page::Screen) {
       label(root, "Auto dim", 12, wide ? 56 : 75, 100, Foreground);
       toggle(root, wide ? 99 : 113, wide ? 52 : 71, state.dim, Action::Dim);
@@ -219,6 +246,7 @@ void refreshUi(const UiState &state) {
   setLabel(telemetryLabel, state.telemetry);
   setLabel(bluetoothLabel, state.bluetoothSetup);
   setLabel(resetLabel, state.resetStatus);
+  setLabel(timezoneLabel, state.timezoneStatus);
   setLabel(logStatusLabel, state.logStatus);
   char text[25];
   std::snprintf(text, sizeof(text), "Brightness %d%%", state.brightness);
